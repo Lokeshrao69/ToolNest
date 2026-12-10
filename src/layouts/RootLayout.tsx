@@ -6,6 +6,10 @@ import { CommandPalette } from '@/components/CommandPalette'
 import { applyMeta, getPageMeta } from '@/lib/seo'
 
 export function RootLayout() {
+  // Marks the document as interactive (used by tests; harmless otherwise).
+  useEffect(() => {
+    document.documentElement.dataset.hydrated = ''
+  }, [])
   const { pathname } = useLocation()
 
   useEffect(() => {

@@ -1,33 +1,44 @@
 # Implementation status
 
-Last updated: 2026-12-10. A tool counts as complete only after its processing is tested end to end.
+Last updated: 2026-12-10. A tool is only marked **Complete** when its real processing is covered by automated tests (unit and/or end-to-end, checking the output files themselves). Tools that aren't complete are not in the registry, so they never appear on the site.
 
-## Phase 1 — Foundation: done (checked visually in the browser)
-Vite + React 19 + TS strict + Tailwind 4. Tool registry (`src/registry`), fuzzy/synonym search (`src/lib/search.ts`, unit tested),
-Ctrl/⌘+K palette, categories, favorites/recents (localStorage), light/dark/system theme, prerendering of all routes
-(`scripts/prerender.mjs`), sitemap, robots, `_headers` with a hash-based CSP, custom 404, local Cloudflare-like server (`scripts/serve.mjs`).
+## Phases
+| Phase | Status |
+|---|---|
+| 1 Foundation (registry, design system, home, nav, search, ⌘K palette, categories, dark mode, favorites, recents) | **Complete** |
+| 2 Flagship tools (12) | **Complete** — unit and E2E tested |
+| 3 Advanced (video, audio, background removal, OCR, advanced PDF) | Not started |
+| 4 Expansion (remaining tools) | Not started |
+| 5 Differentiation | **Complete** for current tools: tool chaining ✔, file-based suggestions ✔, device-aware concurrency ✔, personal toolbox ✔, installable PWA with offline support ✔ (E2E-tested offline) |
+| 6 Launch prep | Partial: SEO ✔, Lighthouse ✔ (97–100 perf, 100 a11y/BP/SEO, mobile profile), CSP/headers ✔, CI ✔, docs ✔. Cross-browser (Firefox/Safari) testing not yet done |
 
-## Phase 2 — Flagship tools: written, unit tested, NOT yet E2E tested
-| Tool(s) | Logic | Unit tests | E2E |
-|---|---|---|---|
-| Merge / Split / Compress PDF | `src/lib/pdf/ops.ts` (pdf-lib in a Web Worker) | yes (incl. encrypted PDFs, corrupt input) | todo |
-| PDF→JPG/PNG, strong compression | pdf.js rendering (`src/lib/pdf/pdfjs.ts`) | n/a (browser only) | todo |
-| JPG/PNG→PDF | `imagesToPdf`, EXIF orientation (`src/lib/image/exif.ts`) | yes | todo |
-| Image compress/resize/convert (+ variants) | `src/lib/image/core.ts`, worker pool | n/a (canvas) | todo |
-| QR / Wi-Fi QR | `src/lib/qr.ts` | yes | todo |
-| JSON formatter/validator/minifier | `src/lib/json.ts` | yes | todo |
-| ZIP creator | `src/lib/zip.ts` (fflate) | path sanitising | todo |
-| Word / character counter | `src/lib/text/stats.ts` | yes | todo |
+## Tools
+Browser support means current Chrome, Edge, Firefox and Safari. Only Chromium is covered by automated tests so far; see "Known gaps".
 
-Other pieces already working: tool chaining (`src/lib/handoff.ts`, "Continue with…"), file-type sniffing and suggestions on the homepage, and device-aware concurrency.
+| Tool (URL) | Status | Formats | Method | Known limitations | Tests |
+|---|---|---|---|---|---|
+| Merge PDF `/pdf/merge` | Complete | PDF → PDF | pdf-lib in a worker | Bookmarks are not merged; form fields may stop being fillable; signatures become invalid (warned) | unit + E2E (incl. password) |
+| Split PDF `/pdf/split` | Complete | PDF → PDF/ZIP | pdf-lib in a worker | Bookmarks are not copied | unit + E2E |
+| Compress PDF `/pdf/compress` | Complete | PDF → PDF | Lossless: object streams. Strong: pdf.js render → JPEG → pdf-lib | Lossless savings are often small; strong mode removes text, links and forms (warned) | unit + E2E (incl. cancel) |
+| PDF to JPG / PNG `/pdf/to-jpg`, `/pdf/to-png` | Complete | PDF → JPG/PNG/ZIP | pdf.js rendering | Pages above 40 MP are scaled down to protect memory (noted in the output) | E2E |
+| JPG / PNG to PDF `/pdf/jpg-to-pdf`, `/pdf/png-to-pdf` | Complete | JPG, PNG, WebP, GIF, BMP → PDF | pdf-lib; JPG/PNG embedded unchanged | JPGs with an EXIF rotation and non-JPG/PNG inputs are re-encoded | unit + E2E |
+| Compress Image `/image/compress` | Complete | JPG, PNG, WebP, GIF¹, BMP, AVIF², HEIC² → JPG/WebP/PNG/AVIF² | OffscreenCanvas worker pool | PNG→PNG rarely shrinks (explained in the UI); EXIF metadata is removed; animated GIFs use the first frame | E2E (incl. target size, batch ZIP, invalid input) |
+| Resize Image `/image/resize` | Complete | same | multi-step high-quality downscale | Upscaling can't add detail | E2E |
+| Image Converter + JPG→PNG, PNG→JPG, WebP `/image/…` | Complete | same | native encoders | Output formats depend on what the browser can encode (detected at runtime; unsupported options are disabled) | E2E |
+| QR Code / Wi-Fi QR `/generators/…` | Complete | → PNG, SVG | `qrcode` | — | unit (payloads, escaping, contrast) + E2E |
+| JSON Formatter / Validator / Minifier `/developer/…` | Complete | JSON | `JSON.parse` + own error locator | Integers beyond 2⁵³ lose precision (detected and warned); 50 MB file limit | unit + E2E |
+| ZIP Creator `/file/zip-creator` | Complete | any → ZIP | fflate (workers) | Built in memory (warned above ~1.5 GB, or 300 MB on low-memory devices) | unit (paths) + E2E (contents) |
+| Word / Character Counter `/text/…` | Complete | text | Intl.Segmenter | Reading/speaking times are estimates (labelled) | unit + E2E |
 
-## Next steps (in order)
-1. Write E2E specs in `tests/e2e/` (fixture helpers are already in `tests/e2e/helpers.ts`), then run `npm run build && npx playwright test`.
-2. Generate `public/og/*.png` and `public/icons/*` (the manifest and the head tags reference them; they don't exist yet).
-3. Lighthouse check. The main bundle is about 119 KB gzipped (React DOM + React Router); consider a lighter router.
-4. Docs still to write: README, ARCHITECTURE, ROADMAP, CONTRIBUTING, PRIVACY, TESTING, THIRD_PARTY_LICENSES, plus CI.
-5. Phase 3+ (video, audio, OCR, background removal, PWA service worker) has not started. These tools are not in the registry, so they're hidden.
+¹ first frame only ² decoding/encoding depends on the browser
 
-## Gotchas
-- Bash heredocs in this environment sometimes collapse `\`. Write files that contain backslashes with an editor or tool, not a heredoc.
-- The prerender step fails on purpose if any page contains an inline `<script>` (the CSP would block it).
+## Known gaps / next steps
+1. **Offline:** the service worker (generated by `scripts/prerender.mjs` from `scripts/sw-template.js`) precaches every page and all tool code except the PDF engine, which is cached the first time it is used. PDF tools are therefore conservatively *not* labelled offline-ready.
+2. Cross-browser E2E runs (Firefox, WebKit projects in `playwright.config.ts`).
+3. Phase 3 tools: FFmpeg.wasm video/audio (needs COOP/COEP headers for multithreading, plus a single-thread fallback), Tesseract.js OCR, client-side background removal (check model licences).
+4. Merge PDF: page-level reordering across files (files can currently be reordered, not individual pages).
+
+## Gotchas for whoever continues
+- In this dev environment, Bash heredocs sometimes collapse `\\` into `\`. Write files that contain backslashes with an editor, not a heredoc.
+- The prerender deliberately fails if a page contains an inline `<script>`.
+- Run `npm run build` before `npm run test:e2e`; the tests run against `dist/`.

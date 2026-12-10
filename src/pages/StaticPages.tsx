@@ -87,6 +87,10 @@ export function Privacy() {
         These never leave your device. You can remove them at any time from the <Link to="/favorites">Favorites page</Link> (“Clear
         favorites, history and preferences”) or by clearing site data in your browser.
       </p>
+      <p>
+        To make tools work offline, a service worker also keeps a copy of the website’s own pages and code in your browser’s cache.
+        It never stores your files or anything you type. Clearing site data in your browser removes it too.
+      </p>
       <h2>Analytics and tracking</h2>
       <p>
         EverythingTool contains <strong>no analytics, advertising or tracking scripts</strong> and sets no cookies. If privacy-respecting,

@@ -1,4 +1,5 @@
-import { expect, test, type Page } from '@playwright/test'
+import type { Page } from '@playwright/test'
+import { expect, test } from './fixtures'
 import { file, fileInput, isJpeg, isPdf, isPng, isWebp, pdfBuffer, pdfPageCount, pngBuffer, pngSize, readDownload, trackErrors, unzip } from './helpers'
 
 async function download(page: Page, click: () => Promise<void>) {

@@ -1,7 +1,7 @@
 // Prerenders every route to static HTML so search engines and first paint get real content,
 // then writes sitemap.xml, robots.txt and the Cloudflare Pages _headers file.
 import { createHash } from 'node:crypto'
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { pathToFileURL, fileURLToPath } from 'node:url'
 import { loadEnv } from 'vite'
@@ -84,8 +84,22 @@ const headers = `/*
 
 /og/*
   Cache-Control: public, max-age=86400
+
+/sw.js
+  Cache-Control: no-cache
 `
 writeFileSync(join(dist, '_headers'), headers)
 writeFileSync(join(dist, '.csp'), csp) // used by the local preview server
+// Service worker: precache pages and everything except the large PDF engine, which is cached on first use.
+const assets = readdirSync(join(dist, 'assets'))
+  .filter((f) => !/^pdf/.test(f))
+  .map((f) => `/assets/${f}`)
+const precache = [...routes.filter((r) => r !== '/'), '/', '/404.html', ...assets, '/favicon.svg', '/manifest.webmanifest', '/icons/icon-192.png']
+const precacheBytes = assets.reduce((s, a) => s + statSync(join(dist, a)).size, 0)
+const version = createHash('sha256').update(precache.join('|')).digest('hex').slice(0, 12)
+const sw = readFileSync(join(root, 'scripts/sw-template.js'), 'utf8').replace('__VERSION__', version).replace('__PRECACHE__', JSON.stringify(precache))
+writeFileSync(join(dist, 'sw.js'), sw)
+console.log(`Service worker precaches ${precache.length} URLs (${(precacheBytes / 1024).toFixed(0)} KB of assets).`)
+
 rmSync(join(root, 'dist-ssr'), { recursive: true, force: true })
 console.log(`Prerendered ${count} pages, wrote sitemap.xml (${indexable.length} URLs), robots.txt and _headers.`)

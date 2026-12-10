@@ -27,3 +27,10 @@ async function start() {
   else createRoot(container).render(app)
 }
 void start()
+
+// Offline support: caches pages and tool code (never user files). Production only.
+if (import.meta.env.PROD && 'serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => undefined)
+  })
+}
