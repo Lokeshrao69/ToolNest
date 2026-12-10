@@ -5,14 +5,20 @@ test('homepage renders prerendered content and hydrates without errors', async (
   const errors = trackErrors(page)
   await page.goto('/')
   await expect(page.getByRole('heading', { level: 1 })).toContainText('Every tool you need')
-  await expect(page.getByRole('heading', { name: 'Popular tools' })).toBeVisible()
+  // Every tool is listed straight away, grouped by category.
+  const main = page.getByRole('main')
+  await expect(main.getByRole('heading', { name: 'PDF tools' })).toBeVisible()
+  await expect(main.getByRole('link', { name: /^Merge PDF\b/ })).toBeVisible()
+  await expect(main.getByRole('link', { name: /^(Word Counter|QR Code Generator)\b/ })).toHaveCount(2)
   await page.waitForLoadState('networkidle')
   expect(errors).toEqual([])
 })
 
-test('hero search understands everyday phrasing and navigates by keyboard', async ({ page }) => {
+test('homepage search button opens search that understands everyday phrasing', async ({ page }) => {
   await page.goto('/')
-  const box = page.getByRole('combobox', { name: 'Search tools' }).first()
+  await page.getByRole('main').getByRole('button', { name: /Search tools/ }).click()
+  const box = page.getByRole('dialog', { name: 'Search tools' }).getByRole('combobox')
+  await expect(box).toBeFocused()
   await box.fill('make photo smaller')
   await expect(page.getByRole('option').first()).toContainText('Compress Image')
   await box.press('Enter')
