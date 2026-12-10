@@ -50,21 +50,28 @@ writeFileSync(join(dist, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${s
 // Content Security Policy: the only inline script is the theme bootstrap, allowed by hash.
 const inline = [...template.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1])
 const hashes = inline.map((s) => `'sha256-${createHash('sha256').update(s).digest('base64')}'`)
-const csp = [
+// Cloudflare Web Analytics (VITE_ANALYTICS=cloudflare): Pages injects its beacon script, which loads from
+// static.cloudflareinsights.com and reports page views to cloudflareinsights.com.
+const cfAnalytics = env.VITE_ANALYTICS === 'cloudflare'
+const makeCsp = (cfAnalytics) => [
   "default-src 'self'",
-  `script-src 'self' 'wasm-unsafe-eval' ${hashes.join(' ')}`,
+  `script-src 'self' 'wasm-unsafe-eval' ${hashes.join(' ')}${cfAnalytics ? ' https://static.cloudflareinsights.com' : ''}`,
   "worker-src 'self' blob:",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' data: blob:",
   "media-src 'self' blob:",
   "font-src 'self' data:",
-  "connect-src 'self' blob: data:",
+  `connect-src 'self' blob: data:${cfAnalytics ? ' https://cloudflareinsights.com' : ''}`,
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
   "frame-ancestors 'none'",
   'upgrade-insecure-requests',
 ].join('; ')
+const csp = makeCsp(cfAnalytics)
+// vercel.json only ever applies on Vercel, so it always gets the Vercel policy. Otherwise a Cloudflare
+// build with VITE_ANALYTICS=cloudflare would see a "stale" vercel.json and fail (Pages builds set CI).
+const vercelCsp = makeCsp(false)
 
 // One list of header rules, written both as Cloudflare Pages `_headers` and as Vercel `vercel.json`.
 const headerRules = [
@@ -101,7 +108,7 @@ const vercelJson =
       trailingSlash: false,
       headers: headerRules.map(([path, h]) => ({
         source: path === '/*' ? '/(.*)' : path.replace('/*', '/(.*)'),
-        headers: Object.entries(h).map(([key, value]) => ({ key, value })),
+        headers: Object.entries(h).map(([key, value]) => ({ key, value: key === 'Content-Security-Policy' ? vercelCsp : value })),
       })),
     },
     null,

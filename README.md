@@ -40,7 +40,7 @@ Copy `.env.example` to `.env` (all optional):
 | `VITE_SITE_URL` | Absolute origin for canonical URLs, sitemap and Open Graph | Vercel production domain on Vercel, otherwise `https://everythingtool.pages.dev` |
 | `VITE_REPO_URL` | Shows GitHub, Feedback and Report-a-bug links | hidden |
 | `VITE_FEEDBACK_URL` | Overrides the feedback link | `${VITE_REPO_URL}/issues/new` |
-| `VITE_ANALYTICS` | `vercel` enables Vercel Web Analytics; empty disables it | `vercel` on Vercel builds, otherwise off |
+| `VITE_ANALYTICS` | `vercel` enables Vercel Web Analytics; `cloudflare` allows Cloudflare Web Analytics (enable it under the Pages project's Metrics too); empty disables it | `vercel` on Vercel builds, otherwise off |
 | `VITE_HOSTING` | `vercel` or `cloudflare`; names the host on the privacy page | detected from the build environment |
 
 These are build-time values (no secrets). **Set `VITE_SITE_URL` to your real domain before deploying.**

@@ -61,7 +61,7 @@ export function About() {
 export function Privacy() {
   const hostName = site.hosting === 'vercel' ? 'Vercel' : site.hosting === 'cloudflare' ? 'Cloudflare Pages' : 'our web host'
   const short =
-    site.analytics === 'vercel'
+    site.analytics
       ? 'your files stay on your device, and we only count page views, without cookies.'
       : 'your files stay on your device, and we don’t track you.'
   return (
@@ -105,6 +105,14 @@ export function Privacy() {
           It never receives your files, text you type or anything you create with a tool. There are no advertising or other tracking
           scripts.
         </p>
+      ) : site.analytics === 'cloudflare' ? (
+        <p>
+          To learn which tools people use, we count page views with <strong>Cloudflare Web Analytics</strong>. It sets no cookies,
+          doesn’t use local storage and doesn’t track you across websites. For each page view it records the page address (on the
+          All tools page this can include the words you searched for), the referring website, your browser, operating system, device type, approximate country and how fast the page loaded. It
+          never receives your files, text you type or anything you create with a tool. There are no advertising or other tracking
+          scripts.
+        </p>
       ) : (
         <p>
           EverythingTool contains <strong>no analytics, advertising or tracking scripts</strong> and sets no cookies.
@@ -118,8 +126,9 @@ export function Privacy() {
       </p>
       <h2>Third-party code</h2>
       <p>
-        All code, fonts and processing engines are served from this website. No resources are loaded from third-party CDNs. The
-        open-source libraries we use are listed in the project’s third-party licence file.
+        All code, fonts and processing engines are served from this website. No resources are loaded from third-party CDNs
+        {site.analytics === 'cloudflare' ? ', apart from Cloudflare’s analytics script described above' : ''}. The open-source
+        libraries we use are listed in the project’s third-party licence file.
       </p>
       {site.supportUrl && (
         <p>

@@ -17,8 +17,11 @@ export const site = {
   feedbackUrl: clean(env.VITE_FEEDBACK_URL) || (repoUrl ? `${repoUrl}/issues/new` : ''),
   /** Where the build runs: 'vercel', 'cloudflare' or '' (unknown / local). Set by scripts/platform.mjs. */
   hosting: (env.VITE_HOSTING ?? '') as 'vercel' | 'cloudflare' | '',
-  /** 'vercel' turns on Vercel Web Analytics (cookie-free page views). */
-  analytics: (env.VITE_ANALYTICS ?? '') as 'vercel' | '',
+  /**
+   * 'vercel' turns on Vercel Web Analytics (cookie-free page views). 'cloudflare' means Cloudflare Web Analytics is
+   * enabled for the Pages project: the CSP allows its beacon and the privacy page describes it.
+   */
+  analytics: (env.VITE_ANALYTICS ?? '') as 'vercel' | 'cloudflare' | '',
   /** “Buy me a coffee” link in the header and after downloads; hidden when empty. */
   supportUrl: env.VITE_SUPPORT_URL === undefined ? 'https://buymeacoffee.com/lowkey1' : clean(env.VITE_SUPPORT_URL),
   bugUrl: repoUrl ? `${repoUrl}/issues/new?labels=bug` : clean(env.VITE_FEEDBACK_URL),
