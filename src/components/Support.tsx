@@ -14,7 +14,7 @@ export function SupportButton({ className }: { className?: string }) {
       {...linkProps}
       aria-label="Buy me a coffee (opens buymeacoffee.com)"
       className={cn(
-        'inline-flex h-9 items-center gap-1.5 rounded-lg bg-coffee px-2.5 text-sm font-medium text-coffee-fg shadow-soft transition-[filter] hover:brightness-95',
+        'inline-flex h-9 items-center gap-1.5 rounded-lg px-2 text-sm text-muted transition-colors hover:bg-surface-2 hover:text-fg',
         className,
       )}
     >
@@ -71,7 +71,7 @@ export function SupportPrompt() {
       className="fixed inset-x-3 bottom-3 z-50 animate-pop-in rounded-xl border border-border bg-surface p-4 shadow-pop sm:inset-x-auto sm:right-5 sm:bottom-5 sm:w-[22rem]"
     >
       <div role="status" className="flex gap-3">
-        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-coffee text-coffee-fg">
+        <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-surface-2 text-muted">
           <Coffee className="h-5 w-5" aria-hidden />
         </span>
         <div className="min-w-0 flex-1 pr-6">
@@ -88,7 +88,7 @@ export function SupportPrompt() {
         <a
           {...linkProps}
           onClick={() => setOpen(false)}
-          className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-coffee px-3 text-sm font-medium text-coffee-fg transition-[filter] hover:brightness-95"
+          className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-border px-3 text-sm font-medium text-fg transition-colors hover:bg-surface-2"
         >
           <Coffee className="h-4 w-4" aria-hidden />
           Buy me a coffee
