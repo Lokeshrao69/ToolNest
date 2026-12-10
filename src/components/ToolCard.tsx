@@ -64,3 +64,29 @@ export function ToolTileGrid({ tools, label }: { tools: ToolMeta[]; label?: stri
     </ul>
   )
 }
+
+/** Links to preset size pages, e.g. “Compress PDF to 100 KB”. */
+export function SizeLinks({ tools, title, current, className }: { tools: ToolMeta[]; title: string; current?: string; className?: string }) {
+  if (tools.length === 0) return null
+  const id = `sizes-${title.replace(/\W+/g, '-').toLowerCase()}`
+  return (
+    <section aria-labelledby={id} className={className}>
+      <h2 id={id} className="text-sm font-medium text-muted">
+        {title}
+      </h2>
+      <ul className="mt-2 flex flex-wrap gap-2">
+        {tools.map((t) => (
+          <li key={t.id}>
+            <Link
+              to={toolPath(t)}
+              aria-current={t.id === current ? 'page' : undefined}
+              className="inline-flex h-9 items-center rounded-full border border-border bg-surface px-3.5 text-sm hover:border-border-strong aria-[current=page]:border-fg aria-[current=page]:font-medium"
+            >
+              {t.name}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  )
+}

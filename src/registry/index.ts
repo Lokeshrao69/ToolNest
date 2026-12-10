@@ -20,8 +20,14 @@ export function getToolByPath(category: string, slug: string): ToolMeta | undefi
   return byPath.get(`/${category}/${slug}`)
 }
 
+/** Main tools of a category; preset size pages are listed separately (see `sizePages`). */
 export function toolsInCategory(id: CategoryId): ToolMeta[] {
-  return tools.filter((t) => t.category === id)
+  return tools.filter((t) => t.category === id && !t.variantOf)
+}
+
+/** Preset pages of a tool, or of every tool in a category. */
+export function sizePages(filter: { of?: string; category?: CategoryId } = {}): ToolMeta[] {
+  return tools.filter((t) => t.variantOf && (!filter.of || t.variantOf === filter.of) && (!filter.category || t.category === filter.category))
 }
 
 /** Categories that currently contain at least one available tool. */
@@ -37,7 +43,7 @@ export function relatedTools(tool: ToolMeta, limit = 4): ToolMeta[] {
   }
   for (const t of tools) {
     if (out.length >= limit) break
-    if (t.category === tool.category && t.id !== tool.id && !out.includes(t)) out.push(t)
+    if (t.category === tool.category && t.id !== tool.id && !t.variantOf && !out.includes(t)) out.push(t)
   }
   return out.slice(0, limit)
 }

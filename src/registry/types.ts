@@ -66,6 +66,8 @@ export interface ToolMeta {
   added: string
   /** ISO date of the last meaningful change to the tool or its page content (defaults to `added`). */
   updated?: string
+  /** A preset page of another tool (e.g. “Compress PDF to 100 KB”); listed under that tool, not as its own tile. */
+  variantOf?: string
   /** Set to false to keep a tool reachable but out of search engines and the sitemap. */
   indexable?: boolean
   seo: { title: string; description: string }

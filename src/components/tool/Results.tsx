@@ -1,3 +1,4 @@
+import { cn } from '@/lib/cn'
 import { useMemo, useState } from 'react'
 import { CircleCheck, Download, FileText, RotateCcw } from 'lucide-react'
 import { downloadBlob } from '@/lib/download'
@@ -12,6 +13,8 @@ export interface OutputFile {
   /** Size of the corresponding input, to show savings. */
   originalSize?: number
   note?: string
+  /** Show the note as a warning. */
+  warn?: boolean
 }
 
 /** Shows finished output files with sizes, downloads, ZIP-all and "continue with" chaining. */
@@ -73,7 +76,7 @@ export function Results({
                     ) : (
                       <span className="ml-1.5">no change</span>
                     ))}
-                  {o.note && <span className="ml-1.5">· {o.note}</span>}
+                  {o.note && <span className={cn('ml-1.5', o.warn && 'font-medium text-warning')}>· {o.note}</span>}
                 </p>
               </div>
               <Button size="sm" variant={outputs.length === 1 ? 'primary' : 'secondary'} onClick={() => downloadBlob(o.blob, o.name)} aria-label={`Download ${o.name}`}>

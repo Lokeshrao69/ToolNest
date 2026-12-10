@@ -59,9 +59,9 @@ const EXT: Record<OutputMime, string> = { 'image/jpeg': 'jpg', 'image/png': 'png
 const LABEL: Record<OutputMime, string> = { 'image/jpeg': 'JPG', 'image/png': 'PNG', 'image/webp': 'WebP', 'image/avif': 'AVIF' }
 const MAX_SIZE = 256 * 1024 * 1024
 
-function defaults(mode: Mode, to?: string): Settings {
+function defaults(mode: Mode, to?: string, preset: ToolProps['preset'] = {}): Settings {
   return {
-    format: (to as OutputMime | undefined) ?? (mode === 'convert' ? 'image/jpeg' : 'auto'),
+    format: (to as OutputMime | undefined) ?? (typeof preset.format === 'string' ? (preset.format as OutputMime) : mode === 'convert' ? 'image/jpeg' : 'auto'),
     quality: mode === 'compress' ? 0.8 : 0.9,
     background: '#ffffff',
     resizeUnit: mode === 'resize' ? 'percent' : 'none',
@@ -70,7 +70,7 @@ function defaults(mode: Mode, to?: string): Settings {
     percent: 50,
     lockAspect: true,
     allowUpscale: false,
-    targetKb: '',
+    targetKb: typeof preset.targetKb === 'number' ? String(preset.targetKb) : '',
   }
 }
 
@@ -90,7 +90,7 @@ export default function ImageProcessor({ tool, preset }: ToolProps) {
   const lockedFormat = typeof preset.to === 'string' ? (preset.to as OutputMime) : undefined
   const [items, setItems] = useState<Item[]>([])
   const [selected, setSelected] = useState<number | null>(null)
-  const [settings, setSettings] = useState<Settings>(() => defaults(mode, lockedFormat))
+  const [settings, setSettings] = useState<Settings>(() => defaults(mode, lockedFormat, preset))
   const [supported, setSupported] = useState<Record<OutputMime, boolean> | null>(null)
   const [zipping, setZipping] = useState(false)
   const itemsRef = useRef(items)
@@ -131,7 +131,8 @@ export default function ImageProcessor({ tool, preset }: ToolProps) {
     [],
   )
 
-  const targetBytes = settings.targetKb && Number(settings.targetKb) > 0 ? Number(settings.targetKb) * 1024 : undefined
+  // 1 KB = 1000 bytes here: the result then also meets limits that count 1024 bytes per KB.
+  const targetBytes = settings.targetKb && Number(settings.targetKb) > 0 ? Number(settings.targetKb) * 1000 : undefined
   const resize: ResizeSpec | undefined = useMemo(() => {
     if (settings.resizeUnit === 'percent') return { mode: 'scale', percent: settings.percent }
     if (settings.resizeUnit === 'px') {
@@ -499,7 +500,7 @@ export default function ImageProcessor({ tool, preset }: ToolProps) {
           </div>
         )}
 
-        <Button variant="ghost" size="sm" onClick={() => setSettings(defaults(mode, lockedFormat))} className="-ml-2">
+        <Button variant="ghost" size="sm" onClick={() => setSettings(defaults(mode, lockedFormat, preset))} className="-ml-2">
           <RotateCcw className="h-3.5 w-3.5" aria-hidden /> Reset settings
         </Button>
 

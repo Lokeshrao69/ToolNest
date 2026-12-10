@@ -1267,3 +1267,205 @@ export const tools: ToolMeta[] = [
     ],
   },
 ]
+
+// ───────────────────────────── Target-size pages ─────────────────────────────
+// One page per common upload limit, each opening the compressor with that size already set.
+// The text is specific to the size; nothing here claims a particular form's exact requirements.
+
+interface SizePage {
+  kb: number
+  label: string
+  /** What this limit is typically used for (shown as use cases). */
+  uses: string[]
+  /** An honest, size-specific note on what fits. */
+  fit: string
+}
+
+const pdfSizes: SizePage[] = [
+  {
+    kb: 100,
+    label: '100 KB',
+    uses: [
+      'Upload a scanned certificate, ID or marksheet to a portal that rejects PDFs over 100 KB.',
+      'Attach a one-page scan to an online application with a strict size limit.',
+      'Shrink a phone scan made with a scanner app, which is often several megabytes.',
+    ],
+    fit: '100 KB is tight for a PDF. A one- or two-page scan usually fits at readable quality; a long or colourful document may not fit at all, and the tool tells you if it can’t get there.',
+  },
+  {
+    kb: 200,
+    label: '200 KB',
+    uses: [
+      'Meet a 200 KB limit for scanned documents on an exam, admission or job application form.',
+      'Upload proof of address or income to a portal with a small attachment limit.',
+      'Keep a multi-page scan readable while still fitting a tight limit.',
+    ],
+    fit: 'A few scanned pages usually fit in 200 KB at a resolution that is comfortable to read. Text-only PDFs often fit without any quality loss.',
+  },
+  {
+    kb: 500,
+    label: '500 KB',
+    uses: [
+      'Fit a scanned multi-page document into a 500 KB upload limit.',
+      'Make a PDF small enough to send quickly over a slow mobile connection.',
+      'Reduce a report full of photos for a portal with a 500 KB cap.',
+    ],
+    fit: '500 KB leaves room for several scanned pages at good quality, and most text-based PDFs fit without being turned into images.',
+  },
+  {
+    kb: 1000,
+    label: '1 MB',
+    uses: [
+      'Upload a PDF to a site that accepts files up to 1 MB.',
+      'Send a scanned document by email or chat without hitting attachment limits.',
+      'Shrink a large scan or photo-heavy PDF while keeping it sharp.',
+    ],
+    fit: '1 MB is enough for most documents. Many PDFs reach it with lossless optimisation alone, so text stays selectable.',
+  },
+]
+
+const imageSizes: SizePage[] = [
+  {
+    kb: 10,
+    label: '10 KB',
+    uses: [
+      'Upload a scanned signature to an application form that asks for a file under 10 KB.',
+      'Make a small thumbnail or icon image for a form or profile.',
+      'Shrink a phone photo of your signature, which is usually several megabytes.',
+    ],
+    fit: 'For a signature, crop tightly around it first and photograph it on plain white paper: the tool can then keep it sharp within 10 KB. A full photo at 10 KB will be small and soft.',
+  },
+  {
+    kb: 20,
+    label: '20 KB',
+    uses: [
+      'Upload a passport-size photo to an exam or job application that requires it under 20 KB.',
+      'Resize a scanned signature for forms with a 20 KB limit.',
+      'Make a profile photo small enough for an old or strict upload system.',
+    ],
+    fit: 'A passport-style photo fits comfortably in 20 KB. If the form also gives pixel dimensions, resize to those first, then compress.',
+  },
+  {
+    kb: 50,
+    label: '50 KB',
+    uses: [
+      'Upload a photo to a form that allows up to 50 KB.',
+      'Shrink a scanned document image to a 50 KB limit while keeping text readable.',
+      'Make photos small enough to send over a slow connection.',
+    ],
+    fit: '50 KB is enough for a clear passport-style photo or a readable scan of a small document.',
+  },
+  {
+    kb: 100,
+    label: '100 KB',
+    uses: [
+      'Meet a 100 KB limit for photos or scanned documents on an online application.',
+      'Upload a profile picture to a site with a 100 KB cap.',
+      'Attach several photos to an email without making it huge.',
+    ],
+    fit: '100 KB keeps a typical photo sharp at a moderate size, and is enough for a scanned A4 page to stay readable.',
+  },
+  {
+    kb: 200,
+    label: '200 KB',
+    uses: [
+      'Upload scanned certificates or documents as images to a portal with a 200 KB limit.',
+      'Shrink phone photos for a website or listing that caps uploads at 200 KB.',
+      'Keep detail in a document photo while still meeting a size limit.',
+    ],
+    fit: '200 KB is generous for most photos: they usually fit at close to full quality and only large originals need to be scaled down.',
+  },
+]
+
+const kbFaq = {
+  q: 'Why is the result a little smaller than the limit?',
+  a: 'Some sites count 1 KB as 1000 bytes and others as 1024. Toolnest aims below the stricter one, so the file is accepted either way.',
+}
+
+function pdfSizePage(s: SizePage): ToolMeta {
+  const slug = s.kb >= 1000 ? `compress-to-${s.kb / 1000}mb` : `compress-to-${s.kb}kb`
+  return {
+    id: `pdf-${slug}`,
+    category: 'pdf',
+    slug,
+    variantOf: 'pdf-compress',
+    name: `Compress PDF to ${s.label}`,
+    description: `Reduce a PDF to under ${s.label} for upload forms and email, with the size already set.`,
+    intro: `Make a PDF smaller than ${s.label}. Choose the file and the tool finds the best quality that fits: lossless if possible, otherwise sharp page images. Nothing is uploaded.`,
+    icon: 'minimize',
+    keywords: [`${s.label.replace(' ', '').toLowerCase()} pdf`, `pdf ${s.label.toLowerCase()}`, `reduce pdf to ${s.label.toLowerCase()}`, `pdf under ${s.label.toLowerCase()}`, 'pdf size limit', 'upload limit', 'exam form'],
+    component: 'pdf-compress',
+    preset: { targetKb: s.kb },
+    processing: 'local',
+    formats: { input: ['PDF'], output: ['PDF'] },
+    accepts: ['application/pdf'],
+    engine: PDF_ENGINE,
+    offlineReady: false,
+    related: ['pdf-compress', 'pdf-split', 'image-compress'],
+    useCases: s.uses,
+    added: '2026-12-10',
+    seo: {
+      title: `Compress PDF to ${s.label} online free`,
+      description: `Reduce a PDF to under ${s.label} in seconds, at the best quality that fits. Free, no signup, and your file never leaves your browser.`,
+    },
+    howTo: [
+      'Choose your PDF. The maximum size is already set to ' + s.label + '; change it if your form gives a different limit.',
+      'Select “Compress PDF”. Lossless optimisation is tried first; if the file is still too big, pages are turned into images at the highest resolution that fits.',
+      'Download the result and check it before uploading.',
+    ],
+    faq: [
+      pdfPrivacyFaq,
+      { q: `Will every PDF fit in ${s.label}?`, a: s.fit },
+      {
+        q: 'Will the text still be selectable?',
+        a: 'If lossless optimisation is enough, yes, and the result says so. If pages have to be turned into images to fit, the text looks the same but can no longer be selected or searched.',
+      },
+      kbFaq,
+      encryptedPdfFaq,
+    ],
+  }
+}
+
+function imageSizePage(s: SizePage): ToolMeta {
+  const slug = `resize-to-${s.kb}kb`
+  return {
+    id: `image-${slug}`,
+    category: 'image',
+    slug,
+    variantOf: 'image-compress',
+    name: `Resize Photo to ${s.label}`,
+    description: `Reduce a photo or signature to under ${s.label} as a JPG, with the size already set.`,
+    intro: `Get a photo, signature or scanned document under ${s.label}. The tool keeps the image as sharp as possible, reducing its pixel size only when it has to.`,
+    icon: 'scaling',
+    keywords: [`${s.kb}kb`, `photo ${s.kb} kb`, `image ${s.kb}kb`, `compress image to ${s.kb}kb`, `signature ${s.kb}kb`, 'passport photo', 'exam form photo', 'upload limit'],
+    component: 'image-process',
+    preset: { mode: 'compress', targetKb: s.kb, format: 'image/jpeg' },
+    processing: 'local',
+    formats: { input: IMAGE_INPUTS, output: ['JPG', 'WebP', 'AVIF¹'] },
+    accepts: ['image/*'],
+    offlineReady: true,
+    related: ['image-compress', 'image-resize', 'jpg-to-pdf'],
+    useCases: s.uses,
+    added: '2026-12-10',
+    seo: {
+      title: `Resize photo to ${s.label} online – compress image`,
+      description: `Reduce a photo, signature or scan to under ${s.label} as a JPG, as sharp as possible. Free, no signup, processed in your browser.`,
+    },
+    howTo: [
+      'Choose one or more photos. The maximum size is already set to ' + s.label + ' and the output to JPG, which most forms require.',
+      'The result appears straight away; compare it with the original using the slider.',
+      'Download the image and check it meets the form’s requirements.',
+    ],
+    faq: [
+      imagePrivacyFaq,
+      { q: `How good will the photo look at ${s.label}?`, a: s.fit },
+      {
+        q: 'What if the form also asks for exact pixel dimensions?',
+        a: 'Resize the photo to those dimensions first with Resize Image, then compress it here. The tool only reduces dimensions itself when the size limit can’t be met otherwise.',
+      },
+      kbFaq,
+    ],
+  }
+}
+
+tools.push(...pdfSizes.map(pdfSizePage), ...imageSizes.map(imageSizePage))

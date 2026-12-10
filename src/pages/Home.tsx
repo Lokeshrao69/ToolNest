@@ -1,14 +1,14 @@
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { ArrowRight, Cpu, EyeOff, Search, ShieldCheck, WifiOff } from 'lucide-react'
-import { activeCategories, getTool, toolPath, toolsInCategory } from '@/registry'
+import { activeCategories, getTool, sizePages, toolPath, toolsInCategory } from '@/registry'
 import type { CategoryId, ToolMeta } from '@/registry/types'
 import { guides } from '@/content/guides'
 import { GuideCard } from '@/pages/Guides'
 import { favoritesStore, recentStore, useLocalStore } from '@/lib/store'
 import { Kbd, openCommandPalette } from '@/components/CommandPalette'
 import { FileSuggest } from '@/components/FileSuggest'
-import { ToolTileGrid } from '@/components/ToolCard'
+import { SizeLinks, ToolTileGrid } from '@/components/ToolCard'
 import { midSentence } from '@/lib/format'
 import { cn } from '@/lib/cn'
 import { IconTile } from '@/components/ToolIcon'
@@ -66,6 +66,7 @@ export function Home() {
       </div>
 
       <ToolTileGrid tools={shown} label={filterCat ? filterCat.name : 'All tools'} />
+      <SizeLinks tools={filter === 'all' ? sizePages() : sizePages({ category: filter })} title="Common size limits for forms and uploads" className="mt-6" />
       {filterCat && (
         <p className="mt-4 text-sm">
           <Link to={`/${filterCat.id}`} className="inline-flex items-center gap-1 text-muted hover:text-fg">

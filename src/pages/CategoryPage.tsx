@@ -1,9 +1,9 @@
 import { Link } from 'react-router'
 import type { Category } from '@/registry/types'
-import { activeCategories, toolsInCategory } from '@/registry'
+import { activeCategories, sizePages, toolsInCategory } from '@/registry'
 import { guides } from '@/content/guides'
 import { Breadcrumbs } from '@/components/Breadcrumbs'
-import { ToolGrid } from '@/components/ToolCard'
+import { SizeLinks, ToolGrid } from '@/components/ToolCard'
 import { IconTile } from '@/components/ToolIcon'
 import { GuideCard } from '@/pages/Guides'
 import { midSentence } from '@/lib/format'
@@ -31,6 +31,7 @@ export function CategoryPage({ category }: { category: Category }) {
           {list.length} {list.length === 1 ? 'tool' : 'tools'}
         </h2>
         <ToolGrid tools={list} />
+        <SizeLinks tools={sizePages({ category: category.id })} title="Common size limits" className="mt-6" />
       </section>
 
       {more.length > 0 && (

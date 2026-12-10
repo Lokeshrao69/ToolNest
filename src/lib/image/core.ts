@@ -148,13 +148,16 @@ export async function processImage(env: CanvasEnv, job: ImageJob, signal?: { abo
     if (job.targetBytes && blob.size > job.targetBytes) {
       const target = job.targetBytes
       const lossy = job.mime !== 'image/png'
-      // 1) Binary-search the quality (lossy formats only).
-      if (lossy) {
-        let lo = 0.05
-        let hi = quality
+      const check = () => {
+        if (signal?.aborted) throw new DOMException('Cancelled', 'AbortError')
+      }
+      /** Highest quality in [lo, hi] whose result fits, or null. */
+      const search = async (lo: number, hi: number) => {
         let best: { blob: Blob; q: number } | null = null
-        for (let i = 0; i < 8 && hi - lo > 0.01; i++) {
-          if (signal?.aborted) throw new DOMException('Cancelled', 'AbortError')
+        const top = await encode(env, canvas, job.mime, hi)
+        if (top.size <= target) return { blob: top, q: hi }
+        for (let i = 0; i < 7 && hi - lo > 0.02; i++) {
+          check()
           const mid = (lo + hi) / 2
           const b = await encode(env, canvas, job.mime, mid)
           if (b.size <= target) {
@@ -162,26 +165,47 @@ export async function processImage(env: CanvasEnv, job: ImageJob, signal?: { abo
             lo = mid
           } else hi = mid
         }
-        if (best) {
-          blob = best.blob
-          quality = best.q
-        } else {
-          quality = 0.05
-          blob = await encode(env, canvas, job.mime, quality)
+        if (!best) {
+          const b = await encode(env, canvas, job.mime, lo)
+          if (b.size <= target) best = { blob: b, q: lo }
         }
+        return best
       }
-      // 2) Still too big: shrink dimensions step by step.
-      let attempts = 0
-      while (blob.size > target && attempts < 12 && width > 16 && height > 16) {
-        if (signal?.aborted) throw new DOMException('Cancelled', 'AbortError')
-        attempts++
-        const factor = Math.max(0.5, Math.sqrt(target / blob.size) * 0.95)
+      const shrink = (size: number) => {
+        // JPEG/WebP size grows roughly with pixel count: scale both sides by sqrt of the ratio.
+        const factor = Math.min(0.9, Math.max(0.25, Math.sqrt(target / size) * 0.92))
         width = Math.max(1, Math.round(width * factor))
         height = Math.max(1, Math.round(height * factor))
         canvas.width = 0
         canvas = drawScaled(env, bitmap, width, height, bg)
-        blob = await encode(env, canvas, job.mime, quality)
         downscaled = true
+      }
+      // Prefer fewer pixels over visible compression artefacts: keep quality at or above this
+      // floor and reduce the dimensions instead (photos for forms look far better this way).
+      const FLOOR = 0.4
+      if (lossy) {
+        let found = null as { blob: Blob; q: number } | null
+        for (let round = 0; round < 8 && width > 16 && height > 16; round++) {
+          check()
+          found = await search(FLOOR, Math.max(FLOOR, quality))
+          if (found) break
+          shrink((await encode(env, canvas, job.mime, FLOOR)).size)
+        }
+        if (found) {
+          blob = found.blob
+          quality = found.q
+        } else {
+          quality = 0.1
+          blob = await encode(env, canvas, job.mime, quality)
+        }
+      }
+      // PNG (lossless) or still too big: shrink dimensions step by step.
+      let attempts = 0
+      while (blob.size > target && attempts < 12 && width > 16 && height > 16) {
+        check()
+        attempts++
+        shrink(blob.size)
+        blob = await encode(env, canvas, job.mime, quality)
       }
       targetMissed = blob.size > target
     }

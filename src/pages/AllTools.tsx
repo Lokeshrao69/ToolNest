@@ -1,8 +1,8 @@
 import { useSearchParams } from 'react-router'
 import { Search } from 'lucide-react'
-import { activeCategories, toolsInCategory } from '@/registry'
+import { activeCategories, sizePages, toolsInCategory } from '@/registry'
 import { useToolSearch } from '@/hooks/useToolSearch'
-import { ToolGrid } from '@/components/ToolCard'
+import { SizeLinks, ToolGrid } from '@/components/ToolCard'
 import { inputClass } from '@/components/ui/Field'
 import { cn } from '@/lib/cn'
 
@@ -47,6 +47,7 @@ export function AllTools() {
               {c.name}
             </h2>
             <ToolGrid tools={toolsInCategory(c.id)} />
+            <SizeLinks tools={sizePages({ category: c.id })} title="Common size limits" className="mt-4" />
           </section>
         ))
       )}

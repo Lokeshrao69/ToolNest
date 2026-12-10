@@ -1,13 +1,13 @@
 import { Suspense, useEffect, useState } from 'react'
 import { Link } from 'react-router'
 import type { Category, ToolMeta } from '@/registry/types'
-import { relatedTools } from '@/registry'
+import { getTool, relatedTools, sizePages } from '@/registry'
 import { Breadcrumbs } from '@/components/Breadcrumbs'
 import { IconTile } from '@/components/ToolIcon'
 import { PrivacyBadge } from '@/components/PrivacyBadge'
 import { FavoriteButton } from '@/components/FavoriteButton'
 import { ErrorBoundary } from '@/components/ErrorBoundary'
-import { ToolGrid } from '@/components/ToolCard'
+import { SizeLinks, ToolGrid } from '@/components/ToolCard'
 import { Spinner } from '@/components/ui/Progress'
 import { recordRecent } from '@/lib/store'
 import { FaqList } from '@/components/FaqList'
@@ -23,6 +23,8 @@ export function ToolPage({ tool, category }: { tool: ToolMeta; category: Categor
   const [Tool] = useState(() => getToolComponent(tool.component))
   const related = relatedTools(tool)
   const toolGuides = guides.filter((g) => g.tools.includes(tool.id))
+  const parent = tool.variantOf ? getTool(tool.variantOf) : undefined
+  const sizes = sizePages({ of: tool.variantOf ?? tool.id })
 
   useEffect(() => {
     recordRecent(tool.id)
@@ -148,6 +150,12 @@ export function ToolPage({ tool, category }: { tool: ToolMeta; category: Categor
           </section>
         </aside>
       </div>
+
+      {sizes.length > 0 && (
+        <div className="mt-12 rounded-xl border border-border p-4 sm:p-5">
+          <SizeLinks tools={parent ? [...sizes, parent] : sizes} current={tool.id} title={parent ? 'Need a different size?' : 'Compress to a common size limit'} />
+        </div>
+      )}
 
       {related.length > 0 && (
         <section aria-labelledby="related" className="mt-16">

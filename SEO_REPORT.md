@@ -79,12 +79,13 @@ Problems found and fixed:
 ### URL structure: kept on purpose
 URLs stay `/<category>/<tool>` (for example `/pdf/compress`, `/image/jpg-to-png`) rather than `/tools/pdf-compressor`. The current URLs are already short, descriptive and keyword-bearing. Changing them would create redirect chains and lose any signals the site has gathered, for no measurable gain; Google treats URL words as a very minor signal. Category pages live at `/<category>`. If you ever change a URL, add a 301: create `public/_redirects` for Cloudflare (`/old /new 301`), and for Vercel add a `redirects` entry to the object `scripts/prerender.mjs` writes into `vercel.json`.
 
-## 3. Indexable routes (46, all in the sitemap)
+## 3. Indexable routes (55, all in the sitemap)
 
 - **Main pages:** `/` `/tools` `/guides` `/faq` `/about` `/privacy` `/terms`, plus `/contact` once configured.
 - **Categories:** `/pdf` `/image` `/file` `/text` `/developer` `/generators`
 - **PDF tools:** `/pdf/merge` `/pdf/split` `/pdf/compress` `/pdf/to-jpg` `/pdf/to-png` `/pdf/jpg-to-pdf` `/pdf/png-to-pdf` `/pdf/rotate` `/pdf/organize` `/pdf/watermark` `/pdf/page-numbers` `/pdf/crop` `/pdf/protect` `/pdf/unlock`
 - **Image tools:** `/image/compress` `/image/resize` `/image/convert` `/image/jpg-to-png` `/image/png-to-jpg` `/image/webp-converter`
+- **Target-size pages:** `/pdf/compress-to-100kb` `/pdf/compress-to-200kb` `/pdf/compress-to-500kb` `/pdf/compress-to-1mb` `/image/resize-to-10kb` `/image/resize-to-20kb` `/image/resize-to-50kb` `/image/resize-to-100kb` `/image/resize-to-200kb`
 - **Generators:** `/generators/qr-code` `/generators/wifi-qr-code`
 - **Developer tools:** `/developer/json-formatter` `/developer/json-validator` `/developer/json-minifier`
 - **File and text tools:** `/file/zip-creator` `/text/word-counter` `/text/character-counter`
@@ -121,6 +122,8 @@ No keyword research tool was available, so **these are hypotheses based on searc
 | /file/zip-creator | create zip file online | zip files without software, zip folder online |
 | /text/word-counter | word counter | count words in essay, reading time calculator |
 | /text/character-counter | character counter | count characters with spaces, character limit checker |
+| /pdf/compress-to-{100kb,200kb,500kb,1mb} | compress pdf to 100 kb (etc.) | pdf under 200 kb, reduce pdf size to 500kb, pdf 1mb |
+| /image/resize-to-{10,20,50,100,200}kb | resize photo to 20 kb (etc.) | compress image to 50kb, signature 10kb, passport photo 20kb |
 | Guides | "how to …" queries named in each title | for example "reduce photo to 100 kb", "jpg vs png vs webp", "fix invalid json" |
 
 ## 5. Structured data validation
@@ -180,7 +183,18 @@ None of these steps have been done: they need your accounts. No verification tok
 4. When you meaningfully change a tool's page, set `updated` so the sitemap's `lastmod` changes.
 5. If you change any URL, add a permanent redirect.
 
-## 10. Remaining issues and recommendations
+## 10. Target-size pages
+
+Searches such as "compress pdf to 100 kb" or "resize photo to 20 kb" (common for Indian exam, job and government forms) ask for one exact result. Each of these pages opens the real compressor with that limit already set, so the page does exactly what was searched:
+
+- **PDF:** a new "Target size" mode in Compress PDF. It tries lossless optimisation first, so text stays selectable if that is enough. Otherwise it binary-searches 12 resolution and quality steps for the sharpest result that fits, and says so if nothing fits. 1 KB counts as 1000 bytes, so the result meets limits measured either way.
+- **Images:** the existing "Maximum file size" option, preset to JPG. The search now reduces pixel dimensions before dropping JPEG quality below 40%, which gives far sharper small photos.
+- **Content:** each page has size-specific use cases and FAQ answers. No page claims a particular form's exact rules.
+- **Links:** the pages are linked from their main tool ("Compress to a common size limit"), from each other, and from the category pages, All tools and the homepage. They are not shown as separate tiles.
+- **Adding a size:** add one entry to `pdfSizes` or `imageSizes` at the end of `src/registry/tools.ts`, then run `npm run assets`.
+- **Tests (measured):** a 2-page scanned PDF (over 300 KB) came out under 100,000 bytes with 2 pages. A 1600×1200 photo came out as a JPG under 20,000 bytes. A text PDF on the 1 MB page stayed lossless.
+
+## 11. Remaining issues and recommendations
 
 - **Custom domain:** a domain you own (for example `toolnest.app`) builds brand trust and lets you verify a Domain property. Set `VITE_SITE_URL` when you add it. (Not purchased: needs your approval.)
 - **Contact page:** it is hidden until you set `VITE_CONTACT_EMAIL` or `VITE_REPO_URL`/`VITE_FEEDBACK_URL`. A visible contact method strengthens trust.
