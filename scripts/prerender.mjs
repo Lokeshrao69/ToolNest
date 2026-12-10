@@ -5,9 +5,11 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, wri
 import { dirname, join } from 'node:path'
 import { pathToFileURL, fileURLToPath } from 'node:url'
 import { loadEnv } from 'vite'
+import { applyPlatformEnv } from './platform.mjs'
 
 const root = fileURLToPath(new URL('..', import.meta.url))
 const dist = join(root, 'dist')
+applyPlatformEnv()
 const env = loadEnv('production', root, 'VITE_')
 const siteUrl = (env.VITE_SITE_URL || 'https://everythingtool.pages.dev').replace(/\/+$/, '')
 
@@ -64,31 +66,56 @@ const csp = [
   'upgrade-insecure-requests',
 ].join('; ')
 
-const headers = `/*
-  Content-Security-Policy: ${csp}
-  X-Content-Type-Options: nosniff
-  Referrer-Policy: strict-origin-when-cross-origin
-  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()
-  Cross-Origin-Opener-Policy: same-origin
-  X-Frame-Options: DENY
-  Strict-Transport-Security: max-age=31536000; includeSubDomains
-
-/assets/*
-  Cache-Control: public, max-age=31536000, immutable
-
-/vendor/*
-  Cache-Control: public, max-age=604800
-
-/fonts/*
-  Cache-Control: public, max-age=31536000, immutable
-
-/og/*
-  Cache-Control: public, max-age=86400
-
-/sw.js
-  Cache-Control: no-cache
-`
+// One list of header rules, written both as Cloudflare Pages `_headers` and as Vercel `vercel.json`.
+const headerRules = [
+  ['/*', {
+    'Content-Security-Policy': csp,
+    'X-Content-Type-Options': 'nosniff',
+    'Referrer-Policy': 'strict-origin-when-cross-origin',
+    'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()',
+    'Cross-Origin-Opener-Policy': 'same-origin',
+    'X-Frame-Options': 'DENY',
+    'Strict-Transport-Security': 'max-age=31536000; includeSubDomains',
+  }],
+  ['/assets/*', { 'Cache-Control': 'public, max-age=31536000, immutable' }],
+  ['/vendor/*', { 'Cache-Control': 'public, max-age=604800' }],
+  ['/fonts/*', { 'Cache-Control': 'public, max-age=31536000, immutable' }],
+  ['/og/*', { 'Cache-Control': 'public, max-age=86400' }],
+  ['/sw.js', { 'Cache-Control': 'no-cache' }],
+]
+const NL = '\n'
+const headers = headerRules
+  .map(([path, h]) => [path, ...Object.entries(h).map(([k, v]) => `  ${k}: ${v}`)].join(NL) + NL)
+  .join(NL)
 writeFileSync(join(dist, '_headers'), headers)
+
+// Generated file: do not edit vercel.json by hand. Vercel reads vercel.json from the repository before building, so it is committed. The build keeps
+// it in sync and refuses to deploy a stale copy (e.g. after the inline theme script changed).
+const vercelJson =
+  JSON.stringify(
+    {
+      $schema: 'https://openapi.vercel.sh/vercel.json',
+      buildCommand: 'npm run build',
+      outputDirectory: 'dist',
+      cleanUrls: true,
+      trailingSlash: false,
+      headers: headerRules.map(([path, h]) => ({
+        source: path === '/*' ? '/(.*)' : path.replace('/*', '/(.*)'),
+        headers: Object.entries(h).map(([key, value]) => ({ key, value })),
+      })),
+    },
+    null,
+    2,
+  ) + NL
+const vercelPath = join(root, 'vercel.json')
+const current = existsSync(vercelPath) ? readFileSync(vercelPath, 'utf8').replace(/\r\n/g, NL) : ''
+if (current !== vercelJson) {
+  if (process.env.VERCEL === '1' || process.env.CI) {
+    throw new Error('vercel.json is out of date. Run `npm run build` locally and commit vercel.json.')
+  }
+  writeFileSync(vercelPath, vercelJson)
+  console.log('Updated vercel.json — commit it.')
+}
 writeFileSync(join(dist, '.csp'), csp) // used by the local preview server
 // Service worker: precache pages and everything except the large PDF engine, which is cached on first use.
 const assets = readdirSync(join(dist, 'assets'))

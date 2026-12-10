@@ -116,8 +116,8 @@ export function Home() {
           <Point icon={<ShieldCheck className="h-5 w-5" />} title="No uploads">
             Tools marked “Processed on your device” never send your files anywhere.
           </Point>
-          <Point icon={<EyeOff className="h-5 w-5" />} title="No tracking">
-            No accounts, no advertising trackers, no logging of what you type or open.
+          <Point icon={<EyeOff className="h-5 w-5" />} title="No cookies, no ad trackers">
+            No accounts, no advertising, no logging of your files or of what you type.
           </Point>
           <Point icon={<Cpu className="h-5 w-5" />} title="Engines on demand">
             Heavy engines, such as the PDF engine, download from this site only when you open a tool that needs them.

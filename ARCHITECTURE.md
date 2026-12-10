@@ -48,6 +48,9 @@ tests/           unit/ (Vitest, Node) · e2e/ (Playwright, real browser)
 ## Search
 `lib/search.ts` combines tokenising, synonym groups ("smaller" → compress, "photo" → image, "documents" → pdf), prefix and bounded edit-distance matching, field weights, and a bonus for conversion direction ("png to jpg" ranks PNG→JPG first). It is a few KB, needs no network, and is unit tested.
 
+## Hosting and analytics
+`scripts/platform.mjs` detects the build host (Vercel or Cloudflare Pages) and sets defaults for `VITE_HOSTING`, `VITE_ANALYTICS` and `VITE_SITE_URL`. The prerender step writes the same header rules to `dist/_headers` (Cloudflare) and `vercel.json` (Vercel). On Vercel, `<SiteAnalytics />` loads Vercel Web Analytics with a `beforeSend` that strips query strings; elsewhere it renders nothing.
+
 ## Security
 - CSP: `default-src 'self'`; scripts come from self plus one SHA-256 hash for the theme bootstrap, plus `'wasm-unsafe-eval'` for pdf.js decoders. Workers are limited to `'self' blob:`; there is no `unsafe-eval` and `frame-ancestors 'none'`.
 - User-supplied content is never injected as HTML. The QR SVG is displayed through an `<img>` data URL, JSON is parsed with `JSON.parse` and never evaluated, and ESLint forbids `eval` and `new Function`.

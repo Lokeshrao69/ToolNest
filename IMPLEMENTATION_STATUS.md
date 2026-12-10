@@ -10,7 +10,7 @@ Last updated: 2026-12-10. A tool is only marked **Complete** when its real proce
 | 3 Advanced (video, audio, background removal, OCR, advanced PDF) | Not started |
 | 4 Expansion (remaining tools) | Not started |
 | 5 Differentiation | **Complete** for current tools: tool chaining ✔, file-based suggestions ✔, device-aware concurrency ✔, personal toolbox ✔, installable PWA with offline support ✔ (E2E-tested offline) |
-| 6 Launch prep | Partial: SEO ✔, Lighthouse ✔ (97–100 perf, 100 a11y/BP/SEO, mobile profile), CSP/headers ✔, CI ✔, docs ✔. Cross-browser (Firefox/Safari) testing not yet done |
+| 6 Launch prep | Partial: SEO ✔, Lighthouse ✔ (97–100 perf, 100 a11y/BP/SEO, mobile profile), CSP/headers ✔ (Cloudflare `_headers` and Vercel `vercel.json`), Vercel Web Analytics ✔ (Vercel builds only, query strings removed), CI ✔, docs ✔. Cross-browser (Firefox/Safari) testing not yet done |
 
 ## Tools
 Browser support means current Chrome, Edge, Firefox and Safari. Only Chromium is covered by automated tests so far; see "Known gaps".

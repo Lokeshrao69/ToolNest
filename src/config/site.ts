@@ -15,6 +15,10 @@ export const site = {
   /** Optional public repository; links are hidden when empty. */
   repoUrl,
   feedbackUrl: clean(env.VITE_FEEDBACK_URL) || (repoUrl ? `${repoUrl}/issues/new` : ''),
+  /** Where the build runs: 'vercel', 'cloudflare' or '' (unknown / local). Set by scripts/platform.mjs. */
+  hosting: (env.VITE_HOSTING ?? '') as 'vercel' | 'cloudflare' | '',
+  /** 'vercel' turns on Vercel Web Analytics (cookie-free page views). */
+  analytics: (env.VITE_ANALYTICS ?? '') as 'vercel' | '',
   bugUrl: repoUrl ? `${repoUrl}/issues/new?labels=bug` : clean(env.VITE_FEEDBACK_URL),
 } as const
 

@@ -59,8 +59,13 @@ export function About() {
 }
 
 export function Privacy() {
+  const hostName = site.hosting === 'vercel' ? 'Vercel' : site.hosting === 'cloudflare' ? 'Cloudflare Pages' : 'our web host'
+  const short =
+    site.analytics === 'vercel'
+      ? 'your files stay on your device, and we only count page views, without cookies.'
+      : 'your files stay on your device, and we don’t track you.'
   return (
-    <Page title="Privacy policy" lead={`Last updated ${LAST_UPDATED}. Short version: your files stay on your device, and we don’t track you.`}>
+    <Page title="Privacy policy" lead={`Last updated ${LAST_UPDATED}. Short version: ${short}`}>
       <h2>Your files</h2>
       <p>
         Every tool currently on EverythingTool processes files <strong>locally in your browser</strong>. When you add a PDF, image or
@@ -92,16 +97,24 @@ export function Privacy() {
         It never stores your files or anything you type. Clearing site data in your browser removes it too.
       </p>
       <h2>Analytics and tracking</h2>
-      <p>
-        EverythingTool contains <strong>no analytics, advertising or tracking scripts</strong> and sets no cookies. If privacy-respecting,
-        cookie-free analytics are ever added, they will never include file contents, text you enter or personal identifiers, and this
-        policy will be updated first.
-      </p>
+      {site.analytics === 'vercel' ? (
+        <p>
+          To learn which tools people use, we count page views with <strong>Vercel Web Analytics</strong>. It sets no cookies and
+          doesn’t track you across websites. For each page view it records the page address (without anything after a “?”, so
+          search terms are never sent), the referring website, your browser, operating system, device type and approximate country.
+          It never receives your files, text you type or anything you create with a tool. There are no advertising or other tracking
+          scripts.
+        </p>
+      ) : (
+        <p>
+          EverythingTool contains <strong>no analytics, advertising or tracking scripts</strong> and sets no cookies.
+        </p>
+      )}
       <h2>Hosting</h2>
       <p>
-        The website is served by Cloudflare Pages. Like any web host, Cloudflare processes standard technical information — such as
-        your IP address, browser type and the pages requested — to deliver the site and protect it from abuse. This happens under
-        Cloudflare’s own privacy policy; we do not receive your files through it, because files are never sent.
+        The website is served by {hostName}. Like any web host, it processes standard technical information — such as your IP
+        address, browser type and the pages requested — to deliver the site and protect it from abuse. This happens under{' '}
+        {hostName}’s own privacy policy; we do not receive your files through it, because files are never sent.
       </p>
       <h2>Third-party code</h2>
       <p>

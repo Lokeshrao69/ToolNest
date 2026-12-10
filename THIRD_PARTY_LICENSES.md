@@ -13,6 +13,7 @@ Runtime code shipped to browsers. All licences are permissive and compatible wit
 | fflate | 0.8.4 | MIT | ZIP creation |
 | qrcode | 1.5.4 | MIT | QR codes |
 | ↳ dijkstrajs · pngjs | — | MIT | qrcode dependencies |
+| @vercel/analytics | 2.0.1 | MIT | Page-view counting on Vercel deployments (loads Vercel's script from the same domain) |
 | @fontsource-variable/geist (Geist by Vercel) | 5.3.1 | SIL OFL 1.1 | UI typeface |
 
 Development-only tools (Vite, TypeScript, Tailwind CSS, Vitest, Playwright, ESLint) are not shipped to users. `npm audit --omit=dev` reported 0 vulnerabilities on 2026-12-10.

@@ -3,6 +3,7 @@ import { Outlet, useLocation } from 'react-router'
 import { Header } from '@/components/Header'
 import { Footer } from '@/components/Footer'
 import { CommandPalette } from '@/components/CommandPalette'
+import { SiteAnalytics } from '@/components/SiteAnalytics'
 import { applyMeta, getPageMeta } from '@/lib/seo'
 
 export function RootLayout() {
@@ -31,6 +32,7 @@ export function RootLayout() {
       </main>
       <Footer />
       <CommandPalette />
+      <SiteAnalytics />
     </div>
   )
 }
