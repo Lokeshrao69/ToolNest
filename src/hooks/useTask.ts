@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { currentToolId, trackEvent } from '@/lib/analytics'
 
 export interface TaskState {
   running: boolean
@@ -36,6 +37,8 @@ export function useTask() {
         return undefined
       }
       setState({ running: false, progress: 0, label: '', error: err instanceof Error ? err.message : 'Something went wrong.' })
+      const tool = currentToolId()
+      if (tool) trackEvent({ name: 'tool_error', tool })
       return undefined
     } finally {
       if (controller.current === ac) controller.current = null

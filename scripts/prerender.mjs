@@ -11,9 +11,9 @@ const root = fileURLToPath(new URL('..', import.meta.url))
 const dist = join(root, 'dist')
 applyPlatformEnv()
 const env = loadEnv('production', root, 'VITE_')
-const siteUrl = (env.VITE_SITE_URL || 'https://everythingtool.pages.dev').replace(/\/+$/, '')
-
-const { render, allRoutes } = await import(pathToFileURL(join(root, 'dist-ssr/entry-server.js')).href)
+// Site URL and indexability come from the app's own config (src/config/site.ts), the single source of truth.
+const { render, allRoutes, sitemapEntries, site } = await import(pathToFileURL(join(root, 'dist-ssr/entry-server.js')).href)
+const siteUrl = site.url
 const template = readFileSync(join(dist, 'index.html'), 'utf8')
 
 const fileFor = (route) => (route === '/' ? 'index.html' : `${route.slice(1)}.html`)
@@ -37,15 +37,20 @@ const routes = allRoutes()
 for (const route of routes) await write(route, fileFor(route))
 await write('/__not-found__', '404.html')
 
-// sitemap.xml — only indexable pages (favorites is personal and noindex).
-const today = new Date().toISOString().slice(0, 10)
-const indexable = routes.filter((r) => r !== '/favorites')
+// sitemap.xml: only canonical, indexable pages, with lastmod taken from the content dates in the
+// registry and guides (never the build date). Preview deployments get an empty sitemap.
+const indexable = site.indexable ? sitemapEntries() : []
 const sitemap =
   '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-  indexable.map((r) => `  <url><loc>${siteUrl}${r}</loc><lastmod>${today}</lastmod></url>`).join('\n') +
-  '\n</urlset>\n'
+  indexable.map((e) => `  <url><loc>${siteUrl}${e.path === '/' ? '/' : e.path}</loc><lastmod>${e.lastmod}</lastmod></url>`).join('\n') +
+  (indexable.length ? '\n' : '') +
+  '</urlset>\n'
 writeFileSync(join(dist, 'sitemap.xml'), sitemap)
-writeFileSync(join(dist, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${siteUrl}/sitemap.xml\n`)
+// Previews stay crawlable (so crawlers can see their noindex) but advertise no sitemap.
+writeFileSync(
+  join(dist, 'robots.txt'),
+  site.indexable ? `User-agent: *\nAllow: /\n\nSitemap: ${siteUrl}/sitemap.xml\n` : 'User-agent: *\nAllow: /\n',
+)
 
 // Content Security Policy: the only inline script is the theme bootstrap, allowed by hash.
 const inline = [...template.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1])
@@ -94,7 +99,10 @@ const NL = '\n'
 const headers = headerRules
   .map(([path, h]) => [path, ...Object.entries(h).map(([k, v]) => `  ${k}: ${v}`)].join(NL) + NL)
   .join(NL)
-writeFileSync(join(dist, '_headers'), headers)
+// Preview / branch deployments on Cloudflare: also tell crawlers by header (covers non-HTML files).
+// Not part of headerRules, so the committed vercel.json stays identical (Vercel adds this to previews itself).
+const previewHeader = site.indexable ? '' : `/*${NL}  X-Robots-Tag: noindex${NL}${NL}`
+writeFileSync(join(dist, '_headers'), previewHeader + headers)
 
 // Generated file: do not edit vercel.json by hand. Vercel reads vercel.json from the repository before building, so it is committed. The build keeps
 // it in sync and refuses to deploy a stale copy (e.g. after the inline theme script changed).

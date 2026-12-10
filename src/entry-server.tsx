@@ -2,11 +2,12 @@ import { StrictMode } from 'react'
 import { prerenderToNodeStream } from 'react-dom/static'
 import { StaticRouter } from 'react-router'
 import { App } from './App'
-import { allRoutes, resolveRoute } from './lib/routes'
+import { allRoutes, resolveRoute, sitemapEntries } from './lib/routes'
+import { site } from './config/site'
 import { preloadTool } from './tools/components'
 import { getPageMeta, renderHead } from './lib/seo'
 
-export { allRoutes }
+export { allRoutes, sitemapEntries, site }
 
 /** Renders a route to static HTML, waiting for lazy tool components so their markup is included. */
 export async function render(url: string): Promise<{ html: string; head: string }> {

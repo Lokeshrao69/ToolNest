@@ -34,7 +34,7 @@ export function Header() {
   return (
     <header className="sticky top-0 z-40 border-b border-border bg-bg/85 backdrop-blur-md supports-[backdrop-filter]:bg-bg/75">
       <div className="mx-auto flex h-14 max-w-6xl items-center gap-2 px-4 sm:px-6">
-        <Link to="/" className="mr-2 rounded-md" aria-label="EverythingTool home">
+        <Link to="/" className="mr-2 rounded-md" aria-label="Toolnest home">
           <Logo />
         </Link>
         <nav aria-label="Main" className="hidden items-center gap-0.5 md:flex">
@@ -67,6 +67,9 @@ export function Header() {
               </div>
             )}
           </div>
+          <NavLink to="/guides" className={navLink}>
+            Guides
+          </NavLink>
           <NavLink to="/favorites" className={navLink}>
             Favorites
           </NavLink>
@@ -126,6 +129,7 @@ export function Header() {
           <ul className="space-y-0.5">
             {[
               ['/tools', 'All tools'],
+              ['/guides', 'Guides'],
               ['/favorites', 'Favorites'],
               ['/about', 'About'],
             ].map(([to, label]) => (

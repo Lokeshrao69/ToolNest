@@ -2,6 +2,10 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { site } from '@/config/site'
 import { tools } from '@/registry'
+import { formatDate, PAGES_UPDATED } from '@/content/dates'
+import { generalFaq } from '@/content/faq'
+import { FaqList } from '@/components/FaqList'
+import { hasContact } from '@/lib/routes'
 
 function Page({ title, lead, children }: { title: string; lead?: string; children: ReactNode }) {
   return (
@@ -13,17 +17,17 @@ function Page({ title, lead, children }: { title: string; lead?: string; childre
   )
 }
 
-const LAST_UPDATED = '10 December 2026'
+const LAST_UPDATED = formatDate(PAGES_UPDATED)
 
 export function About() {
   return (
     <Page
-      title="About EverythingTool"
+      title="About Toolnest"
       lead="A free collection of everyday utilities that respects your time and your files."
     >
       <p>
         Most “free online tool” sites make you upload files to a server you know nothing about, wait in a queue, dodge pop-ups,
-        and then ask you to sign up to download the result. EverythingTool takes a different approach: wherever it is technically
+        and then ask you to sign up to download the result. Toolnest takes a different approach: wherever it is technically
         possible, the work happens inside your own browser.
       </p>
       <h2>Principles</h2>
@@ -36,10 +40,14 @@ export function About() {
       </ul>
       <h2>How it works</h2>
       <p>
-        EverythingTool is a static website. Your browser downloads the code for a tool — for example the PDF engine used by
+        Toolnest is a static website. Your browser downloads the code for a tool — for example the PDF engine used by
         Merge PDF — and then runs it locally. Images are encoded with the codecs already built into your browser, PDFs are handled
         by the open-source pdf.js and pdf-lib libraries, and ZIP files by fflate. Because nothing is uploaded, results are often
         faster than server-based tools too.
+      </p>
+      <p>
+        New to a task? The <Link to="/guides">guides</Link> explain things like choosing an image format or getting a file under an
+        upload limit, and the <Link to="/faq">FAQ</Link> answers common questions about privacy, limits and offline use.
       </p>
       <h2>What’s coming</h2>
       <p>
@@ -68,7 +76,7 @@ export function Privacy() {
     <Page title="Privacy policy" lead={`Last updated ${LAST_UPDATED}. Short version: ${short}`}>
       <h2>Your files</h2>
       <p>
-        Every tool currently on EverythingTool processes files <strong>locally in your browser</strong>. When you add a PDF, image or
+        Every tool currently on Toolnest processes files <strong>locally in your browser</strong>. When you add a PDF, image or
         any other file, it is read into this browser tab’s memory and processed there. It is not uploaded, stored or logged by us,
         and it disappears when you close or reload the tab.
       </p>
@@ -82,7 +90,7 @@ export function Privacy() {
         page. It is not transmitted, saved or logged.
       </p>
       <h2>What is stored in your browser</h2>
-      <p>EverythingTool uses your browser’s localStorage — not cookies — for three things:</p>
+      <p>Toolnest uses your browser’s localStorage — not cookies — for three things:</p>
       <ul>
         <li><code>et:favorites</code> — the tools you starred;</li>
         <li><code>et:recent</code> — the last few tools you opened;</li>
@@ -98,6 +106,7 @@ export function Privacy() {
       </p>
       <h2>Analytics and tracking</h2>
       {site.analytics === 'vercel' ? (
+        <>
         <p>
           To learn which tools people use, we count page views with <strong>Vercel Web Analytics</strong>. It sets no cookies and
           doesn’t track you across websites. For each page view it records the page address (without anything after a “?”, so
@@ -105,6 +114,14 @@ export function Privacy() {
           It never receives your files, text you type or anything you create with a tool. There are no advertising or other tracking
           scripts.
         </p>
+        {site.analyticsEvents && (
+          <p>
+            We also count a few events: which tool finished a job or reported an error (the tool’s name only, never the file, its
+            name or the error details), and the words typed into Toolnest’s own search box, shortened to 40 characters. Search
+            words that look like an email address or contain a long number are discarded and never sent.
+          </p>
+        )}
+        </>
       ) : site.analytics === 'cloudflare' ? (
         <p>
           To learn which tools people use, we count page views with <strong>Cloudflare Web Analytics</strong>. It sets no cookies,
@@ -115,7 +132,7 @@ export function Privacy() {
         </p>
       ) : (
         <p>
-          EverythingTool contains <strong>no analytics, advertising or tracking scripts</strong> and sets no cookies.
+          Toolnest contains <strong>no analytics, advertising or tracking scripts</strong> and sets no cookies.
         </p>
       )}
       <h2>Hosting</h2>
@@ -137,13 +154,13 @@ export function Privacy() {
         </p>
       )}
       <h2>Children</h2>
-      <p>EverythingTool does not knowingly collect any personal information from anyone, including children.</p>
+      <p>Toolnest does not knowingly collect any personal information from anyone, including children.</p>
       <h2>Changes and contact</h2>
       <p>
         If this policy changes, the date at the top will change too.{' '}
-        {site.feedbackUrl ? (
+        {hasContact() ? (
           <>
-            Questions? <a href={site.feedbackUrl}>Get in touch</a>.
+            Questions? <Link to="/contact">Get in touch</Link>.
           </>
         ) : null}
       </p>
@@ -154,9 +171,9 @@ export function Privacy() {
 export function Terms() {
   return (
     <Page title="Terms of use" lead={`Last updated ${LAST_UPDATED}.`}>
-      <h2>Using EverythingTool</h2>
+      <h2>Using Toolnest</h2>
       <p>
-        EverythingTool is free to use for personal and commercial purposes. You don’t need an account. By using the site you agree to
+        Toolnest is free to use for personal and commercial purposes. You don’t need an account. By using the site you agree to
         these terms.
       </p>
       <h2>Your content</h2>
@@ -173,13 +190,58 @@ export function Terms() {
       </p>
       <h2>Limitation of liability</h2>
       <p>
-        To the extent permitted by law, EverythingTool and its contributors are not liable for any loss or damage arising from the
+        To the extent permitted by law, Toolnest and its contributors are not liable for any loss or damage arising from the
         use of the site, including loss of data.
       </p>
       <h2>Acceptable use</h2>
       <p>Don’t attempt to disrupt the service, and don’t use it to process content you have no right to process.</p>
       <h2>Changes</h2>
       <p>These terms may be updated. The date above shows when they last changed.</p>
+    </Page>
+  )
+}
+
+export function Faq() {
+  return (
+    <Page title="Frequently asked questions" lead="Quick answers about privacy, cost, limits and browser support. Each tool page also has its own FAQ.">
+      <h2>Using Toolnest</h2>
+      <div className="not-prose mt-2">
+        <FaqList items={generalFaq} />
+      </div>
+      <p className="mt-8">
+        Still have a question?{' '}
+        {hasContact() ? <Link to="/contact">Get in touch</Link> : <Link to="/about">Read more about how Toolnest works</Link>}.
+      </p>
+    </Page>
+  )
+}
+
+export function Contact() {
+  return (
+    <Page title="Contact and feedback" lead="Found a bug, missing a tool, or have an idea? Feedback is read and makes the tools better.">
+      <ul>
+        {site.contactEmail && (
+          <li>
+            Email: <a href={`mailto:${site.contactEmail}`}>{site.contactEmail}</a>
+          </li>
+        )}
+        {site.feedbackUrl && (
+          <li>
+            <a href={site.feedbackUrl} target="_blank" rel="noopener noreferrer">Send feedback or suggest a tool</a>
+          </li>
+        )}
+        {site.bugUrl && site.bugUrl !== site.feedbackUrl && (
+          <li>
+            <a href={site.bugUrl} target="_blank" rel="noopener noreferrer">Report a bug</a>
+          </li>
+        )}
+      </ul>
+      <h2>When reporting a problem</h2>
+      <p>
+        Please mention the tool, your browser and device, and what you expected to happen. Don’t send the file itself unless it
+        contains nothing private: Toolnest never sees your files, so we can only reproduce a problem with a file you choose to
+        share.
+      </p>
     </Page>
   )
 }

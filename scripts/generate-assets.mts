@@ -24,7 +24,7 @@ const base = `<style>@font-face{font-family:G;src:url(data:font/woff2;base64,${f
 
 function og(title: string, subtitle: string, label: string, hue: number) {
   return `${base}<div style="width:1200px;height:630px;background:#fdfcfb;padding:72px 80px;display:flex;flex-direction:column;justify-content:space-between;color:#24201c">
-  <div style="display:flex;align-items:center;gap:16px;font-size:30px;font-weight:600">${mark(44)}<span>Everything<span style="color:#7a736c">Tool</span></span></div>
+  <div style="display:flex;align-items:center;gap:16px;font-size:30px;font-weight:600">${mark(44)}<span>Tool<span style="color:#7a736c">nest</span></span></div>
   <div>
     <div style="display:inline-block;padding:8px 18px;border-radius:999px;background:oklch(0.95 0.035 ${hue});color:oklch(0.47 0.14 ${hue});font-size:24px;font-weight:600;margin-bottom:26px">${esc(label)}</div>
     <div style="font-size:84px;font-weight:650;letter-spacing:-0.03em;line-height:1.02">${esc(title)}</div>
@@ -48,7 +48,7 @@ async function shot(html: string, width: number, height: number, path: string, t
   await page.screenshot({ path: `${root}${path}`, omitBackground: transparent })
 }
 
-await shot(og('Every tool you need.', 'Free online tools for PDFs, images, files, text and more. Your files never leave your device.', 'Free online tools', 36), 1200, 630, 'public/og/default.png')
+await shot(og('Free online tools for everyday tasks.', 'PDFs, images, text, JSON, QR codes and files. Your files are processed in your browser, never uploaded.', 'Free · No signup', 36), 1200, 630, 'public/og/default.png')
 for (const t of tools) {
   const cat = categories.find((c) => c.id === t.category)!
   await shot(og(t.name, t.description, cat.name, HUES[t.category] ?? 36), 1200, 630, `public/og/${t.id}.png`)

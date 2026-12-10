@@ -63,7 +63,7 @@ export function SupportPrompt() {
   if (!open) return null
   return (
     <aside
-      aria-label="Support EverythingTool"
+      aria-label="Support Toolnest"
       onPointerEnter={() => setHeld(true)}
       onPointerLeave={() => setHeld(false)}
       onFocus={() => setHeld(true)}
@@ -77,7 +77,7 @@ export function SupportPrompt() {
         <div className="min-w-0 flex-1 pr-6">
           <p className="font-medium">Done! Glad it helped.</p>
           <p className="mt-1 text-sm leading-6 text-muted">
-            EverythingTool is free, with no ads and no sign-up. If it saved you some time, you can support it with a coffee.
+            Toolnest is free, with no ads and no sign-up. If it saved you some time, you can support it with a coffee.
           </p>
         </div>
       </div>

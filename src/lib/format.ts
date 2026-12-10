@@ -27,3 +27,8 @@ export function formatPercent(ratio: number): string {
 export function pluralize(n: number, one: string, many = `${one}s`): string {
   return `${n.toLocaleString('en-US')} ${n === 1 ? one : many}`
 }
+
+/** Lower-cases the first letter for use mid-sentence, keeping acronyms: “Image tools” → “image tools”, “PDF tools” stays. */
+export function midSentence(name: string): string {
+  return /^[A-Z]{2,}/.test(name) ? name : name.charAt(0).toLowerCase() + name.slice(1)
+}

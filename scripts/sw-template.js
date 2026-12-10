@@ -1,4 +1,4 @@
-/* EverythingTool service worker — generated at build time by scripts/prerender.mjs.
+/* Toolnest service worker — generated at build time by scripts/prerender.mjs.
  * Precaches the pages and the code of every tool that works fully offline. Heavy engines
  * (pdf.js and its fonts) are cached the first time they are used. No user data is ever cached:
  * files are processed in memory and never pass through fetch(). */

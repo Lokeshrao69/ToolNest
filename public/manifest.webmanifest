@@ -1,6 +1,6 @@
 {
-  "name": "EverythingTool",
-  "short_name": "EverythingTool",
+  "name": "Toolnest",
+  "short_name": "Toolnest",
   "description": "Free online tools for PDFs, images, files, text and developers. Private, no signup.",
   "start_url": "/",
   "scope": "/",

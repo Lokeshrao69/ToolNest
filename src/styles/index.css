@@ -168,6 +168,11 @@
 .prose-et ul { @apply list-disc pl-5 space-y-1.5 my-3; }
 .prose-et a { @apply text-accent-text underline underline-offset-2; }
 .prose-et strong { @apply text-fg font-medium; }
+.prose-et ol { @apply list-decimal pl-5 space-y-2 my-3; }
+.prose-et li::marker { @apply text-subtle; }
+.prose-et p + ul, .prose-et p + ol { @apply mt-3; }
+/* Components embedded in prose keep their own spacing. */
+.prose-et .not-prose h3 { @apply m-0 font-medium; }
 
 /* Category-tinted icon tiles: one hue per category, low chroma so they stay calm. */
 .tile { background: oklch(0.955 0.03 var(--h, 60)); color: oklch(0.5 0.14 var(--h, 60)); }

@@ -13,7 +13,7 @@ const imagePrivacyFaq = {
 }
 const signedPdfFaq = {
   q: 'What happens to digitally signed PDFs?',
-  a: 'Any change to a signed PDF invalidates its signature, because the signature covers the exact bytes of the original file. EverythingTool warns you when it detects a signature so you can keep the original if the signature matters.',
+  a: 'Any change to a signed PDF invalidates its signature, because the signature covers the exact bytes of the original file. Toolnest warns you when it detects a signature so you can keep the original if the signature matters.',
 }
 const encryptedPdfFaq = {
   q: 'Can I use password-protected PDFs?',
@@ -39,6 +39,12 @@ export const tools: ToolMeta[] = [
     offlineReady: false,
     popular: true,
     related: ['pdf-split', 'pdf-compress', 'jpg-to-pdf', 'pdf-to-jpg'],
+    useCases: [
+      'Combine a contract, its appendices and a signed cover page into one file before emailing it.',
+      'Join monthly statements or invoices into a single PDF for your accountant or an application.',
+      'Put lecture handouts or chapters together so you can read or print them in one go.',
+    ],
+    added: '2026-12-10',
     seo: {
       title: 'Merge PDF online free — combine PDF files without signup',
       description:
@@ -84,6 +90,12 @@ export const tools: ToolMeta[] = [
     offlineReady: false,
     popular: true,
     related: ['pdf-merge', 'pdf-compress', 'pdf-to-jpg'],
+    useCases: [
+      'Send only the pages someone needs, such as one chapter of a report or the signature page of a contract.',
+      'Break a large scanned document into smaller files that fit a portal’s or an email’s size limit.',
+      'Separate a combined scan of several receipts or forms into one PDF per document.',
+    ],
+    added: '2026-12-10',
     seo: {
       title: 'Split PDF online free — extract pages from PDF',
       description:
@@ -125,6 +137,12 @@ export const tools: ToolMeta[] = [
     offlineReady: false,
     popular: true,
     related: ['pdf-merge', 'pdf-split', 'image-compress'],
+    useCases: [
+      'Get a PDF under an email or upload size limit (many portals cap uploads at a few megabytes).',
+      'Shrink scanned documents, where every page is a large photo, before archiving or sharing them.',
+      'Make a slide deck exported as PDF quicker to open on a phone.',
+    ],
+    added: '2026-12-10',
     seo: {
       title: 'Compress PDF online free — reduce PDF file size privately',
       description:
@@ -147,7 +165,7 @@ export const tools: ToolMeta[] = [
       },
       {
         q: 'Can the result be larger than the original?',
-        a: 'Yes, occasionally — for example when a text-only PDF is rasterised. EverythingTool shows both sizes and tells you when the original is smaller, so you can simply keep it.',
+        a: 'Yes, occasionally — for example when a text-only PDF is rasterised. Toolnest shows both sizes and tells you when the original is smaller, so you can simply keep it.',
       },
       encryptedPdfFaq,
       signedPdfFaq,
@@ -171,6 +189,12 @@ export const tools: ToolMeta[] = [
     offlineReady: false,
     popular: false,
     related: ['pdf-to-png', 'jpg-to-pdf', 'image-compress'],
+    useCases: [
+      'Share a page of a PDF, such as a flyer or a chart, in a chat app or on social media that doesn’t show PDFs.',
+      'Insert a PDF page as a picture into a presentation or document.',
+      'Create preview images of every page of a document.',
+    ],
+    added: '2026-12-10',
     seo: {
       title: 'PDF to JPG converter — free, high quality, no upload',
       description:
@@ -211,6 +235,12 @@ export const tools: ToolMeta[] = [
     engine: PDF_ENGINE,
     offlineReady: false,
     related: ['pdf-to-jpg', 'png-to-pdf', 'image-compress'],
+    useCases: [
+      'Export diagrams, charts or text-heavy pages with crisp edges and no JPG compression artefacts.',
+      'Get page images to edit in an image editor, where lossless quality matters.',
+      'Capture a page of a certificate or form as a sharp image for your records.',
+    ],
+    added: '2026-12-10',
     seo: {
       title: 'PDF to PNG converter — free and lossless, no upload',
       description:
@@ -247,6 +277,12 @@ export const tools: ToolMeta[] = [
     offlineReady: false,
     popular: true,
     related: ['png-to-pdf', 'pdf-merge', 'image-compress'],
+    useCases: [
+      'Turn phone photos of paper documents, receipts or ID pages into one PDF.',
+      'Submit photos to an application form or portal that only accepts PDF uploads.',
+      'Collect a series of photos, such as a handwritten assignment, into a single document in the right order.',
+    ],
+    added: '2026-12-10',
     seo: {
       title: 'JPG to PDF converter — free, no upload, original quality',
       description:
@@ -285,6 +321,12 @@ export const tools: ToolMeta[] = [
     engine: 'PDF writer (about 0.5 MB) is downloaded from this site the first time you use the tool',
     offlineReady: false,
     related: ['jpg-to-pdf', 'pdf-to-png', 'pdf-merge'],
+    useCases: [
+      'Combine screenshots into one PDF for a bug report, a tutorial or a record of an online purchase.',
+      'Turn diagrams or scanned pages saved as PNG into a document that is easy to print.',
+      'Send several images as one attachment instead of many separate files.',
+    ],
+    added: '2026-12-10',
     seo: {
       title: 'PNG to PDF converter — free, lossless, no upload',
       description:
@@ -300,6 +342,10 @@ export const tools: ToolMeta[] = [
       {
         q: 'Is transparency preserved?',
         a: 'Yes. Transparent areas stay transparent in the PDF and show the page colour (normally white) behind them.',
+      },
+      {
+        q: 'What happens to transparent areas?',
+        a: 'The PNG is embedded as it is, transparency included, so transparent areas show the white PDF page behind them.',
       },
     ],
   },
@@ -322,6 +368,12 @@ export const tools: ToolMeta[] = [
     offlineReady: true,
     popular: true,
     related: ['image-resize', 'image-convert', 'webp-converter', 'jpg-to-pdf'],
+    useCases: [
+      'Reduce photo sizes before putting them on a website, so pages load faster.',
+      'Meet the upload limits of job portals, exam forms or government sites that require images under a certain size, such as 100 KB.',
+      'Send many photos by email or chat without hitting attachment limits.',
+    ],
+    added: '2026-12-10',
     seo: {
       title: 'Compress images online free — reduce JPG, PNG, WebP size',
       description:
@@ -369,8 +421,14 @@ export const tools: ToolMeta[] = [
     offlineReady: true,
     popular: true,
     related: ['image-compress', 'image-convert', 'jpg-to-pdf'],
+    useCases: [
+      'Resize a photo to the exact pixel size a form, a marketplace listing or a profile picture requires.',
+      'Scale large camera photos down for a blog or website so they load quickly.',
+      'Resize a batch of product images to the same width in one go.',
+    ],
+    added: '2026-12-10',
     seo: {
-      title: 'Resize image online free — change dimensions in pixels or %',
+      title: 'Resize image online free — by pixels or percentage',
       description:
         'Resize JPG, PNG and WebP images by pixels or percentage, with aspect ratio lock and batch ZIP download. Private and free — no upload.',
     },
@@ -383,7 +441,7 @@ export const tools: ToolMeta[] = [
       imagePrivacyFaq,
       {
         q: 'Will resizing make my image blurry?',
-        a: 'Shrinking keeps images sharp — EverythingTool downsizes in several high-quality steps. Enlarging beyond the original size cannot add detail, so large upscales look soft.',
+        a: 'Shrinking keeps images sharp — Toolnest downsizes in several high-quality steps. Enlarging beyond the original size cannot add detail, so large upscales look soft.',
       },
       {
         q: 'What happens when I lock the aspect ratio?',
@@ -408,6 +466,12 @@ export const tools: ToolMeta[] = [
     offlineReady: true,
     popular: true,
     related: ['jpg-to-png', 'png-to-jpg', 'webp-converter', 'image-compress'],
+    useCases: [
+      'Convert iPhone HEIC photos to JPG so they open everywhere (in browsers that can decode HEIC, such as Safari).',
+      'Convert images to WebP or AVIF for a website, for smaller files at similar quality.',
+      'Turn a WebP image saved from the web into a JPG or PNG that older apps can open.',
+    ],
+    added: '2026-12-10',
     seo: {
       title: 'Image converter — convert JPG, PNG, WebP, AVIF free',
       description:
@@ -446,6 +510,12 @@ export const tools: ToolMeta[] = [
     accepts: ['image/*'],
     offlineReady: true,
     related: ['png-to-jpg', 'image-convert', 'image-compress'],
+    useCases: [
+      'Get a PNG when an app, template or print service only accepts PNG files.',
+      'Avoid further quality loss when you will edit and re-save an image several times.',
+      'Prepare an image for editing in a program where you plan to add transparency later.',
+    ],
+    added: '2026-12-10',
     seo: {
       title: 'JPG to PNG converter — free, batch, no upload',
       description: 'Convert JPG to PNG in your browser. Batch convert and download as ZIP. Free, private, no signup or watermark.',
@@ -456,6 +526,10 @@ export const tools: ToolMeta[] = [
       {
         q: 'Will converting to PNG improve quality?',
         a: 'No. Converting stops further quality loss, but it cannot restore detail already lost in the JPG. PNG files are also usually larger than the JPG.',
+      },
+      {
+        q: 'Does converting JPG to PNG improve quality?',
+        a: 'No. PNG is lossless, so it keeps the image exactly as it is now, but it cannot restore detail that JPG compression already removed. The PNG file is usually larger than the JPG.',
       },
     ],
   },
@@ -475,6 +549,12 @@ export const tools: ToolMeta[] = [
     accepts: ['image/*'],
     offlineReady: true,
     related: ['jpg-to-png', 'image-compress', 'image-convert'],
+    useCases: [
+      'Shrink large PNG photos, which are often several times smaller as JPG.',
+      'Upload images to sites that only accept JPG.',
+      'Flatten a transparent PNG onto a background colour of your choice for documents and printing.',
+    ],
+    added: '2026-12-10',
     seo: {
       title: 'PNG to JPG converter — free, batch, no upload',
       description:
@@ -486,6 +566,10 @@ export const tools: ToolMeta[] = [
       {
         q: 'What happens to transparent areas?',
         a: 'JPG has no transparency, so transparent pixels are filled with the background colour you pick — white by default.',
+      },
+      {
+        q: 'What happens to transparent areas?',
+        a: 'JPG cannot store transparency, so transparent areas are filled with a background colour. White is the default, and you can pick another colour in the settings.',
       },
     ],
   },
@@ -505,6 +589,12 @@ export const tools: ToolMeta[] = [
     accepts: ['image/*'],
     offlineReady: true,
     related: ['image-compress', 'image-convert', 'image-resize'],
+    useCases: [
+      'Convert website images to WebP to make pages lighter and faster to load.',
+      'Convert many JPG and PNG files to WebP at once and download them as a ZIP.',
+      'Compare the WebP version with the original, side by side and by file size, before switching.',
+    ],
+    added: '2026-12-10',
     seo: {
       title: 'WebP converter — convert JPG and PNG to WebP free',
       description:
@@ -516,6 +606,10 @@ export const tools: ToolMeta[] = [
       {
         q: 'Do all browsers support WebP?',
         a: 'All current major browsers display WebP. Saving WebP also needs browser support, which some browsers (notably Safari) lack. The tool checks this when it opens and tells you if your browser can’t produce WebP.',
+      },
+      {
+        q: 'Can every app open WebP images?',
+        a: 'All current major browsers display WebP. Some older desktop programs and a few upload forms still don’t accept it, so keep the original file for those.',
       },
     ],
   },
@@ -536,6 +630,12 @@ export const tools: ToolMeta[] = [
     offlineReady: true,
     popular: true,
     related: ['wifi-qr-code', 'image-compress'],
+    useCases: [
+      'Link a printed poster, menu or flyer to a web page.',
+      'Share an email address or phone number that people can scan instead of typing.',
+      'Add a code to slides or a business card that points to your portfolio.',
+    ],
+    added: '2026-12-10',
     seo: {
       title: 'QR code generator free — no signup, no expiry, PNG & SVG',
       description:
@@ -576,8 +676,14 @@ export const tools: ToolMeta[] = [
     formats: { output: ['PNG', 'SVG'] },
     offlineReady: true,
     related: ['qr-code'],
+    useCases: [
+      'Let guests join your home Wi-Fi by scanning a code instead of typing a long password.',
+      'Print a Wi-Fi code for a café, office or holiday rental.',
+      'Share a network without reading the password aloud.',
+    ],
+    added: '2026-12-10',
     seo: {
-      title: 'Wi-Fi QR code generator — share your Wi-Fi password safely',
+      title: 'Wi-Fi QR code generator — share Wi-Fi without typing',
       description:
         'Generate a QR code that joins phones to your Wi-Fi network. Works on iPhone and Android. Your password never leaves your browser.',
     },
@@ -594,6 +700,10 @@ export const tools: ToolMeta[] = [
       {
         q: 'Which phones can scan it?',
         a: 'The built-in camera apps on iOS 11+ and most Android phones recognise Wi-Fi QR codes.',
+      },
+      {
+        q: 'Which phones can scan a Wi-Fi QR code?',
+        a: 'The camera apps on current iPhones and most Android phones recognise Wi-Fi QR codes and offer to join the network. Older phones may need a QR scanner app.',
       },
     ],
   },
@@ -616,6 +726,12 @@ export const tools: ToolMeta[] = [
     offlineReady: true,
     popular: true,
     related: ['json-validator', 'json-minifier'],
+    useCases: [
+      'Make a minified API response readable while debugging.',
+      'Tidy up a configuration file with consistent indentation before committing it.',
+      'Sort object keys alphabetically to make two JSON documents easier to compare.',
+    ],
+    added: '2026-12-10',
     seo: {
       title: 'JSON formatter & beautifier online — private, no upload',
       description:
@@ -657,8 +773,14 @@ export const tools: ToolMeta[] = [
     accepts: ['application/json', '.json'],
     offlineReady: true,
     related: ['json-formatter', 'json-minifier'],
+    useCases: [
+      'Find the exact line and column of the error when an app refuses to load a JSON config file.',
+      'Check JSON copied from documentation or a chat before using it in code.',
+      'Catch common mistakes such as trailing commas, single quotes or comments, which JSON does not allow.',
+    ],
+    added: '2026-12-10',
     seo: {
-      title: 'JSON validator — find JSON syntax errors by line and column',
+      title: 'JSON validator — find syntax errors by line and column',
       description:
         'Validate JSON instantly and locate syntax errors by line and column. Private: your data is checked in your browser and never uploaded.',
     },
@@ -671,6 +793,10 @@ export const tools: ToolMeta[] = [
       {
         q: 'Is my data private?',
         a: 'Yes. Validation runs in your browser; nothing is transmitted.',
+      },
+      {
+        q: 'Does it accept JSON with comments (JSONC) or JSON5?',
+        a: 'No. It checks strict JSON as defined in RFC 8259, which is what most APIs and parsers expect. Comments, trailing commas and single quotes are reported as errors, with their position.',
       },
     ],
   },
@@ -690,6 +816,12 @@ export const tools: ToolMeta[] = [
     accepts: ['application/json', '.json'],
     offlineReady: true,
     related: ['json-formatter', 'json-validator'],
+    useCases: [
+      'Reduce the size of JSON embedded in a web page, a request body or a configuration value.',
+      'Put JSON on a single line for an environment variable or a command-line argument.',
+      'Remove whitespace from data files before shipping them.',
+    ],
+    added: '2026-12-10',
     seo: {
       title: 'JSON minifier — compact JSON online, privately',
       description: 'Minify JSON by removing whitespace and see the bytes saved. Runs in your browser — free, private and instant.',
@@ -699,6 +831,10 @@ export const tools: ToolMeta[] = [
       {
         q: 'Does minifying change my data?',
         a: 'No. Only whitespace between tokens is removed; keys, values and order stay the same.',
+      },
+      {
+        q: 'Does minifying change my data?',
+        a: 'No. Only whitespace between values is removed; keys, values and their order stay the same. One caveat applies to every JavaScript-based JSON tool: integers larger than 2⁵³ lose precision, and the tool warns you when it finds one.',
       },
     ],
   },
@@ -720,8 +856,14 @@ export const tools: ToolMeta[] = [
     offlineReady: true,
     popular: false,
     related: ['image-compress', 'pdf-compress'],
+    useCases: [
+      'Send many files as a single email attachment or upload.',
+      'Keep a whole folder’s structure intact when you share it.',
+      'Bundle files into one archive for backup.',
+    ],
+    added: '2026-12-10',
     seo: {
-      title: 'Create ZIP files online free — zip files and folders privately',
+      title: 'Create ZIP files online free — zip files and folders',
       description:
         'Zip files and folders in your browser with adjustable compression. Nothing is uploaded. Free, no signup, no size limits beyond your device.',
     },
@@ -762,6 +904,12 @@ export const tools: ToolMeta[] = [
     offlineReady: true,
     popular: false,
     related: ['character-counter', 'json-formatter'],
+    useCases: [
+      'Check an essay, assignment or article against a word limit.',
+      'Estimate how long a speech or presentation script takes to read aloud.',
+      'Count sentences and paragraphs while editing for readability.',
+    ],
+    added: '2026-12-10',
     seo: {
       title: 'Word counter — count words and characters online, free',
       description:
@@ -797,8 +945,14 @@ export const tools: ToolMeta[] = [
     processing: 'local',
     offlineReady: true,
     related: ['word-counter'],
+    useCases: [
+      'Keep social media posts, ad copy or SMS messages within character limits.',
+      'Check page titles and meta descriptions before publishing a website.',
+      'Count characters with or without spaces for forms that limit either.',
+    ],
+    added: '2026-12-10',
     seo: {
-      title: 'Character counter — count characters and check limits, free',
+      title: 'Character counter — count characters online, free',
       description:
         'Count characters with or without spaces and check limits for X/Twitter, SMS, meta descriptions and more. Instant and private.',
     },
@@ -811,6 +965,10 @@ export const tools: ToolMeta[] = [
       {
         q: 'Is my text private?',
         a: 'Yes. Counting happens in your browser and nothing is transmitted or saved.',
+      },
+      {
+        q: 'How are emoji counted?',
+        a: 'As people see them: an emoji such as 👍🏽 counts as one character, even though it is made of several code points. The UTF-16 length that some platforms count instead is shown separately.',
       },
     ],
   },

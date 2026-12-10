@@ -6,11 +6,12 @@ Last updated: 2026-12-10. A tool is only marked **Complete** when its real proce
 | Phase | Status |
 |---|---|
 | 1 Foundation (registry, design system, home, nav, search, ⌘K palette, categories, dark mode, favorites, recents) | **Complete** |
-| 2 Flagship tools (12) | **Complete** — unit and E2E tested |
+| 2 Flagship tools (12) | **Complete**: unit and E2E tested |
 | 3 Advanced (video, audio, background removal, OCR, advanced PDF) | Not started |
 | 4 Expansion (remaining tools) | Not started |
 | 5 Differentiation | **Complete** for current tools: tool chaining ✔, file-based suggestions ✔, device-aware concurrency ✔, personal toolbox ✔, installable PWA with offline support ✔ (E2E-tested offline) |
 | 6 Launch prep | Partial: SEO ✔, Lighthouse ✔ (97–100 perf, 100 a11y/BP/SEO, mobile profile), CSP/headers ✔ (Cloudflare `_headers` and Vercel `vercel.json`), Vercel Web Analytics ✔ (Vercel builds only, query strings removed), CI ✔, docs ✔. Cross-browser (Firefox/Safari) testing not yet done |
+| SEO (see SEO_REPORT.md) | **Done**: Toolnest branding, guides, FAQ, category content, structured data, accurate sitemap dates, preview noindex, automated SEO check on every build |
 
 ## Tools
 Browser support means current Chrome, Edge, Firefox and Safari. Only Chromium is covered by automated tests so far; see "Known gaps".

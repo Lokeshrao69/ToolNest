@@ -4,7 +4,7 @@ import { trackErrors } from './helpers'
 test('homepage renders prerendered content and hydrates without errors', async ({ page }) => {
   const errors = trackErrors(page)
   await page.goto('/')
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Every tool you need')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Free online tools for everyday tasks')
   // Every tool is listed straight away, grouped by category.
   const main = page.getByRole('main')
   await expect(main.getByRole('heading', { name: 'PDF tools' })).toBeVisible()
@@ -75,7 +75,7 @@ test('tool pages have unique SEO metadata and structured data', async ({ page })
   const canonical = await page.locator('link[rel=canonical]').getAttribute('href')
   expect(canonical).toMatch(/\/pdf\/compress$/)
   const ld = await page.locator('script[type="application/ld+json"]').allTextContents()
-  expect(ld.map((j) => JSON.parse(j)['@type'])).toEqual(['BreadcrumbList', 'WebApplication'])
+  expect(ld.map((j) => JSON.parse(j)['@type'])).toEqual(['BreadcrumbList', 'WebApplication', 'FAQPage'])
 })
 
 test('mobile menu opens and links work', async ({ page, isMobile }) => {
@@ -98,7 +98,7 @@ test('header links to Buy Me a Coffee in a new tab', async ({ page }) => {
 test('a thank-you card appears after the first download only, and can be closed', async ({ page }) => {
   await page.goto('/generators/qr-code')
   await page.getByLabel('Website address').fill('example.com')
-  const card = page.getByRole('complementary', { name: 'Support EverythingTool' })
+  const card = page.getByRole('complementary', { name: 'Support Toolnest' })
   await expect(card).toHaveCount(0)
   await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'PNG' }).click()])
   await expect(card).toBeVisible()
@@ -109,4 +109,45 @@ test('a thank-you card appears after the first download only, and can be closed'
   await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'SVG' }).click()])
   await page.waitForTimeout(1200)
   await expect(card).toHaveCount(0)
+})
+
+test('guides are listed, readable and link to the tools they describe', async ({ page }) => {
+  await page.goto('/guides')
+  await page.getByRole('link', { name: /How to compress a PDF/ }).click()
+  await expect(page).toHaveURL(/\/guides\/compress-pdf-without-losing-quality$/)
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('How to compress a PDF without losing too much quality')
+  await page.getByRole('link', { name: 'Open Compress PDF' }).click()
+  await expect(page).toHaveURL(/\/pdf\/compress$/)
+})
+
+test('category pages introduce the category and link to other categories', async ({ page }) => {
+  await page.goto('/pdf')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Free online PDF tools')
+  await expect(page.getByRole('heading', { name: 'Which tool do you need?' })).toBeVisible()
+  await page.getByRole('navigation', { name: 'Other categories' }).getByRole('link', { name: 'Image tools' }).click()
+  await expect(page).toHaveURL(/\/image$/)
+})
+
+test('FAQ page answers common questions', async ({ page }) => {
+  await page.goto('/faq')
+  await page.getByText('Are my files uploaded to a server?').click()
+  await expect(page.getByText(/Every tool currently on Toolnest processes your files inside your browser tab/)).toBeVisible()
+})
+
+test('share button copies the canonical link', async ({ page, context, isMobile }) => {
+  test.skip(isMobile, 'touch devices use the system share sheet')
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await page.goto('/text/word-counter')
+  await page.getByRole('button', { name: 'Share' }).click()
+  await expect(page.getByRole('button', { name: 'Link copied' })).toBeVisible()
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/^https:\/\/.+\/text\/word-counter$/)
+})
+
+test('robots.txt and sitemap.xml are served and consistent', async ({ request }) => {
+  const robots = await (await request.get('/robots.txt')).text()
+  expect(robots).toMatch(/Sitemap: https:\/\/.+\/sitemap\.xml/)
+  const sitemap = await (await request.get('/sitemap.xml')).text()
+  expect(sitemap).toContain('/pdf/merge</loc>')
+  expect(sitemap).toContain('/guides/create-a-qr-code</loc>')
+  expect(sitemap).not.toContain('/favorites')
 })

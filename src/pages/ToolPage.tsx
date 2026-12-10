@@ -10,12 +10,19 @@ import { ErrorBoundary } from '@/components/ErrorBoundary'
 import { ToolGrid } from '@/components/ToolCard'
 import { Spinner } from '@/components/ui/Progress'
 import { recordRecent } from '@/lib/store'
+import { FaqList } from '@/components/FaqList'
+import { ShareButton } from '@/components/ShareButton'
+import { guides } from '@/content/guides'
+import { GuideCard } from '@/pages/Guides'
+import { toolPath } from '@/registry'
 import { getToolComponent } from '@/tools/components'
+import { midSentence } from '@/lib/format'
 
 export function ToolPage({ tool, category }: { tool: ToolMeta; category: Category }) {
   // Stable for the lifetime of this page (the page is keyed by tool id).
   const [Tool] = useState(() => getToolComponent(tool.component))
   const related = relatedTools(tool)
+  const toolGuides = guides.filter((g) => g.tools.includes(tool.id))
 
   useEffect(() => {
     recordRecent(tool.id)
@@ -36,7 +43,10 @@ export function ToolPage({ tool, category }: { tool: ToolMeta; category: Categor
             </div>
           </div>
         </div>
-        <FavoriteButton toolId={tool.id} toolName={tool.name} withLabel className="self-start" />
+        <div className="flex gap-2 self-start">
+          <ShareButton path={toolPath(tool)} title={tool.name} />
+          <FavoriteButton toolId={tool.id} toolName={tool.name} withLabel />
+        </div>
       </header>
 
       <section aria-label={`${tool.name} tool`} className="mt-8 rounded-2xl border border-border bg-surface shadow-soft">
@@ -71,22 +81,28 @@ export function ToolPage({ tool, category }: { tool: ToolMeta; category: Categor
             </ol>
           </section>
 
+          {tool.useCases.length > 0 && (
+            <section aria-labelledby="uses">
+              <h2 id="uses" className="text-xl font-semibold tracking-tight">
+                When to use {tool.name}
+              </h2>
+              <ul className="mt-4 space-y-2.5">
+                {tool.useCases.map((u, i) => (
+                  <li key={i} className="flex gap-3 leading-6 text-muted">
+                    <span aria-hidden className="mt-2.5 h-1.5 w-1.5 shrink-0 rounded-full bg-border-strong" />
+                    {u}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
           <section aria-labelledby="faq">
             <h2 id="faq" className="text-xl font-semibold tracking-tight">
               Frequently asked questions
             </h2>
-            <div className="mt-4 divide-y divide-border rounded-xl border border-border bg-surface">
-              {tool.faq.map((item, i) => (
-                <details key={i} className="group px-4 [&_summary::-webkit-details-marker]:hidden">
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 py-3.5 font-medium">
-                    <h3 className="text-[15px]">{item.q}</h3>
-                    <span aria-hidden className="text-subtle transition-transform group-open:rotate-45">
-                      +
-                    </span>
-                  </summary>
-                  <p className="pb-4 leading-7 text-muted">{item.a}</p>
-                </details>
-              ))}
+            <div className="mt-4">
+              <FaqList items={tool.faq} />
             </div>
           </section>
         </div>
@@ -135,12 +151,32 @@ export function ToolPage({ tool, category }: { tool: ToolMeta; category: Categor
 
       {related.length > 0 && (
         <section aria-labelledby="related" className="mt-16">
-          <h2 id="related" className="text-xl font-semibold tracking-tight">
-            Related tools
-          </h2>
+          <div className="flex items-baseline justify-between gap-4">
+            <h2 id="related" className="text-xl font-semibold tracking-tight">
+              Related tools
+            </h2>
+            <Link to={`/${category.id}`} className="text-sm text-muted hover:text-fg">
+              All {midSentence(category.name)}
+            </Link>
+          </div>
           <div className="mt-4">
             <ToolGrid tools={related} />
           </div>
+        </section>
+      )}
+
+      {toolGuides.length > 0 && (
+        <section aria-labelledby="tool-guides" className="mt-16">
+          <h2 id="tool-guides" className="text-xl font-semibold tracking-tight">
+            Guides
+          </h2>
+          <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+            {toolGuides.map((g) => (
+              <li key={g.slug}>
+                <GuideCard guide={g} />
+              </li>
+            ))}
+          </ul>
         </section>
       )}
     </div>

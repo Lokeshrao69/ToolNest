@@ -13,7 +13,7 @@ import { cn } from '@/lib/cn'
 type Mode = 'format' | 'minify' | 'validate'
 type Indent = '2' | '4' | 'tab'
 
-const SAMPLE = '{"name":"EverythingTool","free":true,"tools":["Merge PDF","Compress Image"],"meta":{"signup":null,"uploads":0}}'
+const SAMPLE = '{"name":"Toolnest","free":true,"tools":["Merge PDF","Compress Image"],"meta":{"signup":null,"uploads":0}}'
 const MAX_FILE = 50 * 1024 * 1024
 const textareaCls =
   'block h-[22rem] w-full resize-y rounded-xl border border-border-strong bg-bg p-3 font-mono text-[13px] leading-5 text-fg focus-visible:border-accent focus-visible:ring-3 focus-visible:ring-ring focus-visible:outline-none sm:h-[28rem]'

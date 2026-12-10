@@ -59,6 +59,14 @@ export interface ToolMeta {
   offlineReady: boolean
   popular?: boolean
   related: string[]
+  /** Concrete situations where the tool helps; shown on the tool page. */
+  useCases: string[]
+  /** ISO date the tool was published. Drives “Recently added” and the sitemap’s lastmod. */
+  added: string
+  /** ISO date of the last meaningful change to the tool or its page content (defaults to `added`). */
+  updated?: string
+  /** Set to false to keep a tool reachable but out of search engines and the sitemap. */
+  indexable?: boolean
   seo: { title: string; description: string }
   howTo: string[]
   faq: FaqItem[]
@@ -83,5 +91,7 @@ export interface Category {
   short: string
   description: string
   icon: IconName
+  /** Paragraphs introducing the category page. Required for categories that have tools. */
+  intro?: string[]
   seo: { title: string; description: string }
 }

@@ -1,5 +1,5 @@
 {
-  "name": "everythingtool",
+  "name": "toolnest",
   "private": true,
   "version": "0.1.0",
   "type": "module",
@@ -11,7 +11,7 @@
     "predev": "node scripts/copy-vendor.mjs",
     "prebuild": "node scripts/copy-vendor.mjs",
     "dev": "vite",
-    "build": "npm run build:client && npm run build:server && node scripts/prerender.mjs",
+    "build": "npm run build:client && npm run build:server && node scripts/prerender.mjs && node scripts/seo-check.mjs",
     "build:client": "vite build",
     "build:server": "vite build --ssr src/entry-server.tsx --outDir dist-ssr",
     "preview": "node scripts/serve.mjs",
@@ -21,7 +21,8 @@
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "check": "npm run typecheck && npm run lint && npm run test && npm run build && npm run test:e2e",
-    "assets": "node scripts/generate-assets.mts"
+    "assets": "node scripts/generate-assets.mts",
+    "seo:check": "node scripts/seo-check.mjs"
   },
   "dependencies": {
     "@cantoo/pdf-lib": "^2.11.1",

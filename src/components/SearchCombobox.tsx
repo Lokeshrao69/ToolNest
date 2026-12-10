@@ -6,6 +6,7 @@ import { getCategory, toolPath } from '@/registry'
 import { useToolSearch } from '@/hooks/useToolSearch'
 import { IconTile } from './ToolIcon'
 import { cn } from '@/lib/cn'
+import { trackEvent } from '@/lib/analytics'
 
 /**
  * Accessible combobox (WAI-ARIA 1.2 pattern) listing matching tools.
@@ -54,6 +55,7 @@ export function SearchCombobox({
   }, [inline])
 
   function go(tool: ToolMeta) {
+    if (query.trim()) trackEvent({ name: 'search', query, results: items.length, picked: tool.id })
     onNavigate?.()
     setOpen(!inline)
     setQuery('')
@@ -75,6 +77,7 @@ export function SearchCombobox({
         go(t)
       } else if (query.trim()) {
         e.preventDefault()
+        trackEvent({ name: 'search', query, results: 0 })
         onNavigate?.()
         navigate(`/tools?q=${encodeURIComponent(query.trim())}`)
       }

@@ -2,6 +2,7 @@ import { Link } from 'react-router'
 import { activeCategories } from '@/registry'
 import { site } from '@/config/site'
 import { LogoMark } from './Logo'
+import { hasContact } from '@/lib/routes'
 
 export function Footer() {
   const cats = activeCategories()
@@ -11,7 +12,7 @@ export function Footer() {
       <div className="mx-auto grid max-w-6xl gap-10 px-4 py-12 sm:px-6 md:grid-cols-[1.4fr_1fr_1fr]">
         <div>
           <Link to="/" className="inline-flex items-center gap-2 font-semibold">
-            <LogoMark className="h-5 w-5" /> EverythingTool
+            <LogoMark className="h-5 w-5" /> Toolnest
           </Link>
           <p className="mt-3 max-w-xs text-sm leading-6 text-muted">
             Free tools that run in your browser. No signup, no watermarks, and no uploads for the tools marked “Processed on your device”.
@@ -29,11 +30,14 @@ export function Footer() {
             ))}
           </ul>
         </nav>
-        <nav aria-label="EverythingTool">
-          <h2 className="text-sm font-medium">EverythingTool</h2>
+        <nav aria-label="Toolnest">
+          <h2 className="text-sm font-medium">Toolnest</h2>
           <ul className="mt-3 space-y-2">
             <li><Link to="/tools" className={linkCls}>All tools</Link></li>
+            <li><Link to="/guides" className={linkCls}>Guides</Link></li>
+            <li><Link to="/faq" className={linkCls}>FAQ</Link></li>
             <li><Link to="/about" className={linkCls}>About</Link></li>
+            {hasContact() && <li><Link to="/contact" className={linkCls}>Contact</Link></li>}
             <li><Link to="/privacy" className={linkCls}>Privacy policy</Link></li>
             <li><Link to="/terms" className={linkCls}>Terms of use</Link></li>
             {site.feedbackUrl && (
@@ -50,7 +54,7 @@ export function Footer() {
       </div>
       <div className="border-t border-border">
         <p className="mx-auto max-w-6xl px-4 py-5 text-xs text-subtle sm:px-6">
-          © {new Date().getFullYear()} EverythingTool. Free to use. Open-source friendly.
+          © {new Date().getFullYear()} Toolnest. Free to use.
         </p>
       </div>
     </footer>
