@@ -1,0 +1,91 @@
+// Prerenders every route to static HTML so search engines and first paint get real content,
+// then writes sitemap.xml, robots.txt and the Cloudflare Pages _headers file.
+import { createHash } from 'node:crypto'
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { dirname, join } from 'node:path'
+import { pathToFileURL, fileURLToPath } from 'node:url'
+import { loadEnv } from 'vite'
+
+const root = fileURLToPath(new URL('..', import.meta.url))
+const dist = join(root, 'dist')
+const env = loadEnv('production', root, 'VITE_')
+const siteUrl = (env.VITE_SITE_URL || 'https://everythingtool.pages.dev').replace(/\/+$/, '')
+
+const { render, allRoutes } = await import(pathToFileURL(join(root, 'dist-ssr/entry-server.js')).href)
+const template = readFileSync(join(dist, 'index.html'), 'utf8')
+
+const fileFor = (route) => (route === '/' ? 'index.html' : `${route.slice(1)}.html`)
+const ogDir = join(root, 'public/og')
+
+let count = 0
+async function write(route, outFile) {
+  let { html, head } = await render(route)
+  // Anything that suspended would make React emit inline streaming scripts, which our CSP blocks.
+  if (/<script/i.test(html)) throw new Error(`Prerendered HTML for ${route} contains an inline script; preload its lazy components.`)
+  // Fall back to the default share image when a tool-specific one hasn't been generated.
+  head = head.replace(/\/og\/([a-z0-9-]+)\.png/g, (m, id) => (existsSync(join(ogDir, `${id}.png`)) ? m : '/og/default.png'))
+  const page = template.replace('<!--app-head-->', head).replace('<!--app-html-->', html)
+  const target = join(dist, outFile)
+  mkdirSync(dirname(target), { recursive: true })
+  writeFileSync(target, page)
+  count++
+}
+
+const routes = allRoutes()
+for (const route of routes) await write(route, fileFor(route))
+await write('/__not-found__', '404.html')
+
+// sitemap.xml — only indexable pages (favorites is personal and noindex).
+const today = new Date().toISOString().slice(0, 10)
+const indexable = routes.filter((r) => r !== '/favorites')
+const sitemap =
+  '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
+  indexable.map((r) => `  <url><loc>${siteUrl}${r}</loc><lastmod>${today}</lastmod></url>`).join('\n') +
+  '\n</urlset>\n'
+writeFileSync(join(dist, 'sitemap.xml'), sitemap)
+writeFileSync(join(dist, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${siteUrl}/sitemap.xml\n`)
+
+// Content Security Policy: the only inline script is the theme bootstrap, allowed by hash.
+const inline = [...template.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => m[1])
+const hashes = inline.map((s) => `'sha256-${createHash('sha256').update(s).digest('base64')}'`)
+const csp = [
+  "default-src 'self'",
+  `script-src 'self' 'wasm-unsafe-eval' ${hashes.join(' ')}`,
+  "worker-src 'self' blob:",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: blob:",
+  "media-src 'self' blob:",
+  "font-src 'self' data:",
+  "connect-src 'self' blob: data:",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+  'upgrade-insecure-requests',
+].join('; ')
+
+const headers = `/*
+  Content-Security-Policy: ${csp}
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()
+  Cross-Origin-Opener-Policy: same-origin
+  X-Frame-Options: DENY
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/vendor/*
+  Cache-Control: public, max-age=604800
+
+/fonts/*
+  Cache-Control: public, max-age=31536000, immutable
+
+/og/*
+  Cache-Control: public, max-age=86400
+`
+writeFileSync(join(dist, '_headers'), headers)
+writeFileSync(join(dist, '.csp'), csp) // used by the local preview server
+rmSync(join(root, 'dist-ssr'), { recursive: true, force: true })
+console.log(`Prerendered ${count} pages, wrote sitemap.xml (${indexable.length} URLs), robots.txt and _headers.`)

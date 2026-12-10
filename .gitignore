@@ -1,0 +1,10 @@
+node_modules
+dist
+dist-ssr
+public/vendor
+test-results
+playwright-report
+tests/fixtures/generated
+*.local
+.env
+.DS_Store
