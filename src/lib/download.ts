@@ -1,3 +1,5 @@
+import { notifyWorkDone } from './support'
+
 /** Triggers a browser download for a Blob. The object URL is revoked shortly after. */
 export function downloadBlob(blob: Blob, filename: string): void {
   const url = URL.createObjectURL(blob)
@@ -11,6 +13,7 @@ export function downloadBlob(blob: Blob, filename: string): void {
   a.remove()
   // Give the browser time to start the download before releasing the memory.
   setTimeout(() => URL.revokeObjectURL(url), 30_000)
+  notifyWorkDone()
 }
 
 export function baseName(filename: string): string {

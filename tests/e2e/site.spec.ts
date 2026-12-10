@@ -80,3 +80,27 @@ test('mobile menu opens and links work', async ({ page, isMobile }) => {
   await page.getByRole('navigation', { name: 'Mobile' }).getByRole('link', { name: 'All tools' }).click()
   await expect(page).toHaveURL(/\/tools$/)
 })
+
+test('header links to Buy Me a Coffee in a new tab', async ({ page }) => {
+  await page.goto('/')
+  const link = page.getByRole('banner').getByRole('link', { name: /Buy me a coffee/ })
+  await expect(link).toHaveAttribute('href', 'https://buymeacoffee.com/lowkey1')
+  await expect(link).toHaveAttribute('target', '_blank')
+  await expect(link).toHaveAttribute('rel', /noopener/)
+})
+
+test('a thank-you card appears after the first download only, and can be closed', async ({ page }) => {
+  await page.goto('/generators/qr-code')
+  await page.getByLabel('Website address').fill('example.com')
+  const card = page.getByRole('complementary', { name: 'Support EverythingTool' })
+  await expect(card).toHaveCount(0)
+  await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'PNG' }).click()])
+  await expect(card).toBeVisible()
+  await expect(card.getByRole('link', { name: 'Buy me a coffee' })).toHaveAttribute('href', 'https://buymeacoffee.com/lowkey1')
+  await card.getByRole('button', { name: 'Maybe later' }).click()
+  await expect(card).toHaveCount(0)
+  // Not shown again in the same session.
+  await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'SVG' }).click()])
+  await page.waitForTimeout(1200)
+  await expect(card).toHaveCount(0)
+})

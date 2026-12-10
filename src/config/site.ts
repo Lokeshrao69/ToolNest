@@ -19,6 +19,8 @@ export const site = {
   hosting: (env.VITE_HOSTING ?? '') as 'vercel' | 'cloudflare' | '',
   /** 'vercel' turns on Vercel Web Analytics (cookie-free page views). */
   analytics: (env.VITE_ANALYTICS ?? '') as 'vercel' | '',
+  /** “Buy me a coffee” link in the header and after downloads; hidden when empty. */
+  supportUrl: env.VITE_SUPPORT_URL === undefined ? 'https://buymeacoffee.com/lowkey1' : clean(env.VITE_SUPPORT_URL),
   bugUrl: repoUrl ? `${repoUrl}/issues/new?labels=bug` : clean(env.VITE_FEEDBACK_URL),
 } as const
 

@@ -69,6 +69,9 @@
   --color-fg: var(--fg);
   --color-muted: var(--muted);
   --color-subtle: var(--subtle);
+  /* Buy Me a Coffee yellow: the same in both themes so it is recognisable. */
+  --color-coffee: #ffdd00;
+  --color-coffee-fg: #1c1917;
   --color-border: var(--border);
   --color-border-strong: var(--border-strong);
   --color-ink: var(--ink);

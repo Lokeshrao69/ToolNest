@@ -121,6 +121,12 @@ export function Privacy() {
         All code, fonts and processing engines are served from this website. No resources are loaded from third-party CDNs. The
         open-source libraries we use are listed in the project’s third-party licence file.
       </p>
+      {site.supportUrl && (
+        <p>
+          The “Buy me a coffee” links open buymeacoffee.com, a separate website with its own privacy policy. Nothing is loaded from it
+          unless you click one.
+        </p>
+      )}
       <h2>Children</h2>
       <p>EverythingTool does not knowingly collect any personal information from anyone, including children.</p>
       <h2>Changes and contact</h2>

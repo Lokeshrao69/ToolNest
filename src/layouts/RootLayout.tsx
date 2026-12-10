@@ -4,6 +4,7 @@ import { Header } from '@/components/Header'
 import { Footer } from '@/components/Footer'
 import { CommandPalette } from '@/components/CommandPalette'
 import { SiteAnalytics } from '@/components/SiteAnalytics'
+import { SupportPrompt } from '@/components/Support'
 import { applyMeta, getPageMeta } from '@/lib/seo'
 
 export function RootLayout() {
@@ -33,6 +34,7 @@ export function RootLayout() {
       <Footer />
       <CommandPalette />
       <SiteAnalytics />
+      <SupportPrompt />
     </div>
   )
 }

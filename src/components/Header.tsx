@@ -8,6 +8,7 @@ import { GitHubIcon, Logo } from './Logo'
 import { ThemeToggle } from './ThemeToggle'
 import { Kbd, openCommandPalette } from './CommandPalette'
 import { IconTile } from './ToolIcon'
+import { SupportButton } from './Support'
 
 const navLink = ({ isActive }: { isActive: boolean }) =>
   cn('rounded-md px-2.5 py-1.5 text-sm transition-colors', isActive ? 'text-fg' : 'text-muted hover:text-fg')
@@ -106,6 +107,7 @@ export function Header() {
             </a>
           )}
           <ThemeToggle />
+          <SupportButton className="ml-1" />
           <button
             type="button"
             className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-muted hover:bg-surface-2 hover:text-fg md:hidden"
