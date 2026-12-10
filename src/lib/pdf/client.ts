@@ -1,4 +1,5 @@
 import type { ImageLayout, ImagePageInput, PdfInfo, PdfInput, RasterPage } from './ops'
+import type { Margins, PageNumberOptions, PagePlanItem, ProtectOptions, WatermarkOptions } from './edit'
 
 export type PdfRequest =
   | { op: 'info'; input: PdfInput }
@@ -7,6 +8,13 @@ export type PdfRequest =
   | { op: 'optimize'; input: PdfInput }
   | { op: 'jpegPages'; pages: RasterPage[]; title?: string }
   | { op: 'images'; images: ImagePageInput[]; layout: ImageLayout }
+  | { op: 'organize'; input: PdfInput; plan: PagePlanItem[] }
+  | { op: 'rotate'; input: PdfInput; rotations: number[] }
+  | { op: 'watermark'; input: PdfInput; options: WatermarkOptions }
+  | { op: 'pageNumbers'; input: PdfInput; options: PageNumberOptions }
+  | { op: 'crop'; input: PdfInput; margins: Margins; pages?: number[] }
+  | { op: 'protect'; input: PdfInput; options: ProtectOptions }
+  | { op: 'unlock'; input: PdfInput }
 
 type Result<R extends PdfRequest['op']> = R extends 'info' ? PdfInfo : R extends 'split' ? Uint8Array[] : Uint8Array
 
@@ -47,7 +55,7 @@ export function runPdf<R extends PdfRequest>(
       } else if (m.type === 'error') {
         finish()
         if (m.name === 'PdfPasswordError') reject(new PasswordRequiredError(!!m.wrongPassword))
-        else reject(new Error(m.message))
+        else reject(Object.assign(new Error(m.message), { name: m.name ?? 'Error' }))
       }
     }
     worker.onerror = (e) => {

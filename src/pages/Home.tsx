@@ -1,14 +1,16 @@
+import { useState } from 'react'
 import { Link } from 'react-router'
 import { ArrowRight, Cpu, EyeOff, Search, ShieldCheck, WifiOff } from 'lucide-react'
 import { activeCategories, getTool, toolPath, toolsInCategory } from '@/registry'
-import type { ToolMeta } from '@/registry/types'
-import { tools } from '@/registry'
+import type { CategoryId, ToolMeta } from '@/registry/types'
 import { guides } from '@/content/guides'
 import { GuideCard } from '@/pages/Guides'
 import { favoritesStore, recentStore, useLocalStore } from '@/lib/store'
 import { Kbd, openCommandPalette } from '@/components/CommandPalette'
 import { FileSuggest } from '@/components/FileSuggest'
-import { ToolCubeGrid } from '@/components/ToolCard'
+import { ToolTileGrid } from '@/components/ToolCard'
+import { midSentence } from '@/lib/format'
+import { cn } from '@/lib/cn'
 import { IconTile } from '@/components/ToolIcon'
 
 export function Home() {
@@ -17,33 +19,26 @@ export function Home() {
   const recentTools = recent.map(getTool).filter((t) => t !== undefined).slice(0, 6)
   const favoriteTools = favorites.map(getTool).filter((t) => t !== undefined).slice(0, 6)
   const cats = activeCategories()
-  const recentlyAdded = newestTools(6)
+  const [filter, setFilter] = useState<CategoryId | 'all'>('all')
+  const activeTools = cats.flatMap((c) => toolsInCategory(c.id))
+
+  const shown = filter === 'all' ? activeTools : activeTools.filter((t) => t.category === filter)
+  const filterCat = cats.find((c) => c.id === filter)
 
   return (
-    <div className="mx-auto max-w-6xl px-4 sm:px-6">
-      <section className="flex flex-col gap-5 pt-8 pb-6 sm:flex-row sm:items-end sm:justify-between sm:pt-10">
+    <div className="mx-auto max-w-7xl px-4 sm:px-6">
+      <section className="flex flex-wrap items-center justify-between gap-3 pt-5 pb-4 sm:pt-7">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-balance sm:text-3xl">
-            Free online tools for everyday tasks
-          </h1>
-          <p className="mt-2 max-w-2xl leading-7 text-pretty text-muted">
-            Compress and convert PDFs and images, format JSON, make QR codes and more. Everything runs in your browser, so your
-            files are never uploaded.
-          </p>
-          <p className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
-            <span className="flex items-center gap-1.5">
-              <ShieldCheck className="h-4 w-4 text-success" aria-hidden /> Files processed on your device
-            </span>
-            <span>Free</span>
-            <span>No signup</span>
-            <span>No watermarks</span>
+          <h1 className="text-xl font-semibold tracking-tight text-balance sm:text-2xl">Free online tools for everyday tasks</h1>
+          <p className="mt-1 flex items-center gap-1.5 text-sm text-muted">
+            <ShieldCheck className="h-4 w-4 shrink-0 text-success" aria-hidden /> Free, no signup. Files are processed on your device and never uploaded.
           </p>
         </div>
         <button
           type="button"
           onClick={openCommandPalette}
           aria-keyshortcuts="Control+K Meta+K /"
-          className="inline-flex h-12 shrink-0 items-center gap-2.5 rounded-xl border border-border-strong bg-surface pr-2.5 pl-4 text-[15px] font-medium shadow-soft transition-colors hover:bg-surface-2 sm:w-72"
+          className="inline-flex h-11 w-full shrink-0 items-center gap-2.5 rounded-xl border border-border-strong bg-surface pr-2.5 pl-4 text-[15px] font-medium shadow-soft transition-colors hover:bg-surface-2 sm:w-72"
         >
           <Search className="h-5 w-5 text-muted" aria-hidden />
           <span className="flex-1 text-left">Search tools</span>
@@ -53,48 +48,38 @@ export function Home() {
         </button>
       </section>
 
+      <div role="group" aria-label="Filter tools by category" className="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
+        {[{ id: 'all' as const, short: 'All tools' }, ...cats].map((c) => (
+          <button
+            key={c.id}
+            type="button"
+            aria-pressed={filter === c.id}
+            onClick={() => setFilter(c.id)}
+            className={cn(
+              'h-9 shrink-0 rounded-full border px-4 text-sm font-medium transition-colors',
+              filter === c.id ? 'border-fg bg-fg text-bg' : 'border-border bg-surface text-muted hover:border-border-strong hover:text-fg',
+            )}
+          >
+            {c.short}
+          </button>
+        ))}
+      </div>
+
+      <ToolTileGrid tools={shown} label={filterCat ? filterCat.name : 'All tools'} />
+      {filterCat && (
+        <p className="mt-4 text-sm">
+          <Link to={`/${filterCat.id}`} className="inline-flex items-center gap-1 text-muted hover:text-fg">
+            More about {filterCat.name.toLowerCase().includes('tools') ? midSentence(filterCat.name) : filterCat.name} <ArrowRight className="h-3.5 w-3.5" aria-hidden />
+          </Link>
+        </p>
+      )}
+
       {(recentTools.length > 0 || favoriteTools.length > 0) && (
-        <div className="mb-8 grid gap-6 lg:grid-cols-2">
+        <div className="mt-10 grid gap-6 lg:grid-cols-2">
           {favoriteTools.length > 0 && <ShortList title="Your favorites" to="/favorites" tools={favoriteTools} />}
           {recentTools.length > 0 && <ShortList title="Recently used" tools={recentTools} />}
         </div>
       )}
-
-      {recentlyAdded.length > 0 && (
-        <section aria-labelledby="new" className="mb-8">
-          <h2 id="new" className="mb-3 text-lg font-semibold tracking-tight">
-            Recently added
-          </h2>
-          <ToolCubeGrid tools={recentlyAdded} />
-        </section>
-      )}
-
-      <nav aria-label="Jump to category" className="mb-2 flex flex-wrap gap-2">
-        {cats.map((c) => (
-          <a
-            key={c.id}
-            href={`#cat-${c.id}`}
-            className="inline-flex h-9 items-center gap-2 rounded-full border border-border bg-surface pr-3 pl-1.5 text-sm text-muted hover:border-border-strong hover:text-fg"
-          >
-            <IconTile name={c.icon} category={c.id} size="sm" className="!h-6 !w-6 !rounded-full [&_svg]:!h-3.5 [&_svg]:!w-3.5" />
-            {c.short}
-          </a>
-        ))}
-      </nav>
-
-      {cats.map((c) => (
-        <section key={c.id} id={`cat-${c.id}`} aria-labelledby={`h-${c.id}`} className="scroll-mt-20 pt-8">
-          <div className="mb-3 flex items-baseline justify-between gap-4">
-            <h2 id={`h-${c.id}`} className="text-lg font-semibold tracking-tight">
-              {c.name}
-            </h2>
-            <Link to={`/${c.id}`} className="inline-flex items-center gap-1 text-sm text-muted hover:text-fg">
-              About these tools <ArrowRight className="h-3.5 w-3.5" aria-hidden />
-            </Link>
-          </div>
-          <ToolCubeGrid tools={toolsInCategory(c.id)} />
-        </section>
-      ))}
 
       <div className="mx-auto mt-16 max-w-4xl">
         <FileSuggest />
@@ -189,15 +174,4 @@ function ShortList({ title, to, tools }: { title: string; to?: string; tools: To
       </ul>
     </section>
   )
-}
-
-/**
- * The newest tools, but only once tools were added on different dates: when everything launched
- * together there is nothing “recent” to show.
- */
-function newestTools(n: number): ToolMeta[] {
-  const dates = new Set(tools.map((t) => t.added))
-  if (dates.size < 2) return []
-  const newest = [...dates].sort().at(-1)
-  return tools.filter((t) => t.added === newest).slice(0, n)
 }

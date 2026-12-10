@@ -79,11 +79,11 @@ Problems found and fixed:
 ### URL structure: kept on purpose
 URLs stay `/<category>/<tool>` (for example `/pdf/compress`, `/image/jpg-to-png`) rather than `/tools/pdf-compressor`. The current URLs are already short, descriptive and keyword-bearing. Changing them would create redirect chains and lose any signals the site has gathered, for no measurable gain; Google treats URL words as a very minor signal. Category pages live at `/<category>`. If you ever change a URL, add a 301: create `public/_redirects` for Cloudflare (`/old /new 301`), and for Vercel add a `redirects` entry to the object `scripts/prerender.mjs` writes into `vercel.json`.
 
-## 3. Indexable routes (39, all in the sitemap)
+## 3. Indexable routes (46, all in the sitemap)
 
 - **Main pages:** `/` `/tools` `/guides` `/faq` `/about` `/privacy` `/terms`, plus `/contact` once configured.
 - **Categories:** `/pdf` `/image` `/file` `/text` `/developer` `/generators`
-- **PDF tools:** `/pdf/merge` `/pdf/split` `/pdf/compress` `/pdf/to-jpg` `/pdf/to-png` `/pdf/jpg-to-pdf` `/pdf/png-to-pdf`
+- **PDF tools:** `/pdf/merge` `/pdf/split` `/pdf/compress` `/pdf/to-jpg` `/pdf/to-png` `/pdf/jpg-to-pdf` `/pdf/png-to-pdf` `/pdf/rotate` `/pdf/organize` `/pdf/watermark` `/pdf/page-numbers` `/pdf/crop` `/pdf/protect` `/pdf/unlock`
 - **Image tools:** `/image/compress` `/image/resize` `/image/convert` `/image/jpg-to-png` `/image/png-to-jpg` `/image/webp-converter`
 - **Generators:** `/generators/qr-code` `/generators/wifi-qr-code`
 - **Developer tools:** `/developer/json-formatter` `/developer/json-validator` `/developer/json-minifier`

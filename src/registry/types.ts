@@ -21,7 +21,8 @@ export type IconName =
   | 'scaling' | 'repeat' | 'qr-code' | 'wifi' | 'braces' | 'check-check' | 'fold-horizontal'
   | 'archive' | 'type' | 'letter-text' | 'film' | 'music' | 'folder' | 'code' | 'calculator'
   | 'sparkles' | 'shield' | 'case-sensitive' | 'binary' | 'key-round' | 'fingerprint' | 'clock'
-  | 'link' | 'hash' | 'percent' | 'dices' | 'list-ordered'
+  | 'link' | 'hash' | 'percent' | 'dices' | 'list-ordered' | 'rotate-cw' | 'layout-grid' | 'stamp' | 'crop'
+  | 'lock' | 'lock-open'
 
 export type PresetValue = string | number | boolean
 export type ToolPreset = Record<string, PresetValue>
@@ -83,6 +84,10 @@ export type ComponentKey =
   | 'json-formatter'
   | 'zip-creator'
   | 'word-counter'
+  | 'pdf-pages'
+  | 'pdf-stamp'
+  | 'pdf-crop'
+  | 'pdf-security'
 
 export interface Category {
   id: CategoryId

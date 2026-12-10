@@ -1,4 +1,4 @@
-import { EncryptedPDFError, PDFDocument, PDFName, PDFSignature, type PDFPage } from '@cantoo/pdf-lib'
+import { EncryptedPDFError, PDFDict, PDFDocument, PDFName, PDFRawStream, PDFSignature, type PDFPage } from '@cantoo/pdf-lib'
 
 /**
  * Pure PDF operations built on pdf-lib (maintained @cantoo fork, which adds decryption).
@@ -46,7 +46,7 @@ export async function openPdf({ bytes, password }: PdfInput): Promise<PDFDocumen
   if (password === undefined) {
     // Some encrypted PDFs have an empty user password (they open without prompting).
     try {
-      return ensurePages(await PDFDocument.load(bytes, { password: '', updateMetadata: false }))
+      return decrypted(await PDFDocument.load(bytes, { password: '', updateMetadata: false }))
     } catch {
       throw new PdfPasswordError(false)
     }
@@ -56,6 +56,26 @@ export async function openPdf({ bytes, password }: PdfInput): Promise<PDFDocumen
     doc = await PDFDocument.load(bytes, { password, updateMetadata: false })
   } catch {
     throw new PdfPasswordError(true)
+  }
+  return decrypted(doc)
+}
+
+/**
+ * pdf-lib decrypts every object on load but keeps the trailer's /Encrypt entry, so saving would
+ * produce a file that claims to be encrypted while its contents are not (unreadable). Drop it:
+ * the in-memory document is plain, and `protectPdf` can encrypt it again explicitly.
+ */
+function decrypted(doc: PDFDocument): PDFDocument {
+  const ctx = doc.context
+  ctx.trailerInfo.Encrypt = undefined
+  // The source's old cross-reference streams (which name /Encrypt) and its encryption dictionary
+  // survive as ordinary objects; written out again they make readers treat the file as encrypted.
+  for (const [ref, obj] of ctx.enumerateIndirectObjects()) {
+    const dict = obj instanceof PDFDict ? obj : obj instanceof PDFRawStream ? obj.dict : undefined
+    if (!dict) continue
+    const isXref = dict.get(PDFName.of('Type')) === PDFName.of('XRef')
+    const isSecurity = dict.has(PDFName.of('O')) && dict.has(PDFName.of('U')) && dict.has(PDFName.of('Filter')) && dict.has(PDFName.of('P'))
+    if (isXref || isSecurity) ctx.delete(ref)
   }
   return ensurePages(doc)
 }
@@ -98,7 +118,7 @@ export async function getInfo(input: PdfInput): Promise<PdfInfo> {
   return { ...info, encrypted: info.encrypted || input.password !== undefined }
 }
 
-function stamp(doc: PDFDocument) {
+export function stamp(doc: PDFDocument) {
   doc.setProducer(PRODUCER)
   doc.setCreator(PRODUCER)
   doc.setModificationDate(new Date())

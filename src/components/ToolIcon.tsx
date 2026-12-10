@@ -1,7 +1,7 @@
 import {
   Archive, Binary, Braces, Calculator, CaseSensitive, CheckCheck, Clock, Code, Dices, FileImage, FileText,
   Files, Film, Fingerprint, FoldHorizontal, Folder, Hash, Image, Images, KeyRound, LetterText, Link,
-  ListOrdered, Minimize2, Music, Percent, QrCode, Repeat, Scaling, Scissors, Shield, Sparkles, Type, Wifi,
+  LayoutGrid, ListOrdered, Lock, LockOpen, Minimize2, RotateCw, Stamp, Crop, Music, Percent, QrCode, Repeat, Scaling, Scissors, Shield, Sparkles, Type, Wifi,
   type LucideIcon,
 } from 'lucide-react'
 import type { CategoryId, IconName } from '@/registry/types'
@@ -14,7 +14,8 @@ const icons: Record<IconName, LucideIcon> = {
   'letter-text': LetterText, film: Film, music: Music, folder: Folder, code: Code, calculator: Calculator,
   sparkles: Sparkles, shield: Shield, 'case-sensitive': CaseSensitive, binary: Binary, 'key-round': KeyRound,
   fingerprint: Fingerprint, clock: Clock, link: Link, hash: Hash, percent: Percent, dices: Dices,
-  'list-ordered': ListOrdered,
+  'list-ordered': ListOrdered, 'rotate-cw': RotateCw, 'layout-grid': LayoutGrid, stamp: Stamp, crop: Crop, lock: Lock,
+  'lock-open': LockOpen,
 }
 
 export function Icon({ name, className }: { name: IconName; className?: string }) {

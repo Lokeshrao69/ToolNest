@@ -1,5 +1,6 @@
 /// <reference lib="webworker" />
 import { getInfo, imagesToPdf, mergePdfs, optimizePdf, pdfFromJpegPages, splitPdf, PdfPasswordError } from '@/lib/pdf/ops'
+import { cropPdf, numberPages, organizePdf, protectPdf, rotatePdf, unlockPdf, watermarkPdf } from '@/lib/pdf/edit'
 import type { PdfRequest } from '@/lib/pdf/client'
 
 const progress = (done: number, total: number) => self.postMessage({ type: 'progress', done, total })
@@ -43,6 +44,11 @@ self.onmessage = async (e: MessageEvent<PdfRequest>) => {
         transfer = [out.buffer]
         break
       }
+      default: {
+        const out = await edit(req)
+        value = out
+        transfer = [out.buffer]
+      }
     }
     self.postMessage({ type: 'done', value }, { transfer })
   } catch (err) {
@@ -53,5 +59,26 @@ self.onmessage = async (e: MessageEvent<PdfRequest>) => {
       message: e?.message ?? String(err),
       wrongPassword: err instanceof PdfPasswordError ? err.wrongPassword : undefined,
     })
+  }
+}
+
+type EditRequest = Exclude<PdfRequest, { op: 'info' | 'merge' | 'split' | 'optimize' | 'jpegPages' | 'images' }>
+
+function edit(req: EditRequest): Promise<Uint8Array> {
+  switch (req.op) {
+    case 'organize':
+      return organizePdf(req.input, req.plan)
+    case 'rotate':
+      return rotatePdf(req.input, req.rotations)
+    case 'watermark':
+      return watermarkPdf(req.input, req.options)
+    case 'pageNumbers':
+      return numberPages(req.input, req.options)
+    case 'crop':
+      return cropPdf(req.input, req.margins, req.pages)
+    case 'protect':
+      return protectPdf(req.input, req.options)
+    case 'unlock':
+      return unlockPdf(req.input)
   }
 }

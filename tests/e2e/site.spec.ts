@@ -5,13 +5,24 @@ test('homepage renders prerendered content and hydrates without errors', async (
   const errors = trackErrors(page)
   await page.goto('/')
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('Free online tools for everyday tasks')
-  // Every tool is listed straight away, grouped by category.
+  // Every tool is shown straight away as a tile.
   const main = page.getByRole('main')
-  await expect(main.getByRole('heading', { name: 'PDF tools' })).toBeVisible()
-  await expect(main.getByRole('link', { name: /^Merge PDF\b/ })).toBeVisible()
-  await expect(main.getByRole('link', { name: /^(Word Counter|QR Code Generator)\b/ })).toHaveCount(2)
+  const grid = main.getByRole('list', { name: 'All tools' })
+  await expect(grid.getByRole('link', { name: 'Merge PDF' })).toBeVisible()
+  await expect(grid.getByRole('link', { name: /^(Word Counter|QR Code Generator)$/ })).toHaveCount(2)
   await page.waitForLoadState('networkidle')
   expect(errors).toEqual([])
+})
+
+test('homepage category filter narrows the tiles', async ({ page }) => {
+  await page.goto('/')
+  const main = page.getByRole('main')
+  await main.getByRole('button', { name: 'PDF', exact: true }).click()
+  const grid = main.getByRole('list', { name: 'PDF tools' })
+  await expect(grid.getByRole('link', { name: 'Protect PDF' })).toBeVisible()
+  await expect(grid.getByRole('link', { name: 'Word Counter' })).toHaveCount(0)
+  await main.getByRole('button', { name: 'All tools' }).click()
+  await expect(main.getByRole('list', { name: 'All tools' }).getByRole('link', { name: 'Word Counter' })).toBeVisible()
 })
 
 test('homepage search button opens search that understands everyday phrasing', async ({ page }) => {

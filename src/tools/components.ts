@@ -19,6 +19,10 @@ const loaders: Record<ComponentKey, Loader> = {
   'json-formatter': () => import('./developer/JsonFormatter'),
   'zip-creator': () => import('./file/ZipCreator'),
   'word-counter': () => import('./text/WordCounter'),
+  'pdf-pages': () => import('./pdf/PdfPages'),
+  'pdf-stamp': () => import('./pdf/PdfStamp'),
+  'pdf-crop': () => import('./pdf/PdfCrop'),
+  'pdf-security': () => import('./pdf/PdfSecurity'),
 }
 
 const lazies = new Map<ComponentKey, LazyExoticComponent<ComponentType<ToolProps>>>()
