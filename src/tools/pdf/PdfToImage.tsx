@@ -40,8 +40,8 @@ export default function PdfToImage({ tool, preset }: ToolProps) {
   }, [tool.id, add])
 
   useEffect(() => {
-    if (count && !pages) setPages(count === 1 ? '1' : `1-${count}`)
-  }, [count, pages])
+    if (count) setPages((prev) => prev || (count === 1 ? '1' : `1-${count}`))
+  }, [count])
 
   const parsed = count ? parsePageRanges(pages, count) : { groups: [] as number[][] }
   const selected = [...new Set(parsed.groups.flat())].sort((a, b) => a - b)

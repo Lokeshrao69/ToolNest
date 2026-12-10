@@ -33,7 +33,8 @@ async function validate(file: File, accept: string[], signature: Signature, maxS
   if (signature === 'image') {
     const detected = await detectFileType(file)
     if (detected?.mime.startsWith('image/')) return null
-    if (file.type.startsWith('image/') && !detected) return null // let the browser try (e.g. ICO, TIFF in Safari)
+    // Formats we don't sniff ourselves but some browsers can decode: let the browser try.
+    if (!detected && /\.(ico|cur|tiff?|jxl)$/i.test(file.name)) return null
     return `“${file.name}” doesn’t look like an image this tool can open.`
   }
   if (!matchesAccept(file, accept)) return `“${file.name}” isn’t a supported file type.`
@@ -58,6 +59,10 @@ export function FileDropzone({
   const [dragging, setDragging] = useState(false)
   const [errors, setErrors] = useState<string[]>([])
   const [busy, setBusy] = useState(false)
+  // The page is prerendered: until React hydrates, file pickers would have no handler and a
+  // chosen file would be silently lost, so the buttons stay disabled until then.
+  const [hydrated, setHydrated] = useState(false)
+  useEffect(() => setHydrated(true), [])
   const hintId = useId()
   const onFilesRef = useRef(onFiles)
   onFilesRef.current = onFiles
@@ -122,6 +127,7 @@ export function FileDropzone({
           const files = allowFolders ? await filesFromDataTransfer(e.dataTransfer) : [...e.dataTransfer.files]
           void accept_(files)
         }}
+        data-dropzone={hydrated ? 'ready' : 'loading'}
         className={cn(
           'relative flex flex-col items-center justify-center rounded-xl border border-dashed text-center transition-colors',
           compact ? 'gap-2 px-4 py-4 sm:flex-row sm:gap-4' : 'gap-3 px-6 py-12 sm:py-16',
@@ -145,7 +151,7 @@ export function FileDropzone({
         <div className={cn('flex flex-wrap items-center justify-center gap-2', compact && 'sm:ml-auto')}>
           <button
             type="button"
-            disabled={disabled || busy}
+            disabled={disabled || busy || !hydrated}
             onClick={() => inputRef.current?.click()}
             aria-describedby={hint ? hintId : undefined}
             className={cn(
@@ -158,7 +164,7 @@ export function FileDropzone({
           {allowFolders && (
             <button
               type="button"
-              disabled={disabled || busy}
+              disabled={disabled || busy || !hydrated}
               onClick={() => folderRef.current?.click()}
               className={cn(
                 'inline-flex items-center gap-2 rounded-lg border border-border-strong bg-surface font-medium shadow-soft hover:bg-surface-2',

@@ -1,0 +1,82 @@
+import { expect, test } from '@playwright/test'
+import { trackErrors } from './helpers'
+
+test('homepage renders prerendered content and hydrates without errors', async ({ page }) => {
+  const errors = trackErrors(page)
+  await page.goto('/')
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Every tool you need')
+  await expect(page.getByRole('heading', { name: 'Popular tools' })).toBeVisible()
+  await page.waitForLoadState('networkidle')
+  expect(errors).toEqual([])
+})
+
+test('hero search understands everyday phrasing and navigates by keyboard', async ({ page }) => {
+  await page.goto('/')
+  const box = page.getByRole('combobox', { name: 'Search tools' }).first()
+  await box.fill('make photo smaller')
+  await expect(page.getByRole('option').first()).toContainText('Compress Image')
+  await box.press('Enter')
+  await expect(page).toHaveURL(/\/image\/compress$/)
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Compress Image')
+})
+
+test('command palette opens with Ctrl+K and opens a tool', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'keyboard shortcut is desktop-only')
+  await page.goto('/about')
+  await page.waitForLoadState('networkidle')
+  await page.keyboard.press('Control+k')
+  const dialog = page.getByRole('dialog', { name: 'Search tools' })
+  await expect(dialog).toBeVisible()
+  await dialog.getByRole('combobox').fill('combine documents')
+  await expect(dialog.getByRole('option').first()).toContainText('Merge PDF')
+  await page.keyboard.press('Enter')
+  await expect(page).toHaveURL(/\/pdf\/merge$/)
+  await expect(dialog).toBeHidden()
+})
+
+test('favorites persist locally and can be cleared', async ({ page }) => {
+  await page.goto('/text/word-counter')
+  await page.waitForLoadState('networkidle')
+  await page.getByRole('button', { name: 'Save' }).click()
+  await page.goto('/favorites')
+  await expect(page.getByRole('link', { name: 'Word Counter' }).first()).toBeVisible()
+  page.once('dialog', (d) => d.accept())
+  await page.getByRole('button', { name: /Clear favorites/ }).click()
+  await expect(page.getByText('Star a tool to keep it here.')).toBeVisible()
+})
+
+test('theme toggle switches to dark mode and remembers it', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' })
+  await page.goto('/')
+  await page.waitForLoadState('networkidle')
+  const toggle = page.getByRole('button', { name: /theme/ })
+  await toggle.click() // system → light
+  await toggle.click() // light → dark
+  await expect(page.locator('html')).toHaveClass(/dark/)
+  await page.reload()
+  await expect(page.locator('html')).toHaveClass(/dark/)
+})
+
+test('unknown URLs return a real 404 page', async ({ page }) => {
+  const res = await page.goto('/this/does-not-exist')
+  expect(res?.status()).toBe(404)
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('This page doesn’t exist')
+})
+
+test('tool pages have unique SEO metadata and structured data', async ({ page }) => {
+  await page.goto('/pdf/compress')
+  await expect(page).toHaveTitle(/Compress PDF/)
+  const canonical = await page.locator('link[rel=canonical]').getAttribute('href')
+  expect(canonical).toMatch(/\/pdf\/compress$/)
+  const ld = await page.locator('script[type="application/ld+json"]').allTextContents()
+  expect(ld.map((j) => JSON.parse(j)['@type'])).toEqual(['BreadcrumbList', 'WebApplication'])
+})
+
+test('mobile menu opens and links work', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'mobile only')
+  await page.goto('/')
+  await page.waitForLoadState('networkidle')
+  await page.getByRole('button', { name: 'Open menu' }).click()
+  await page.getByRole('navigation', { name: 'Mobile' }).getByRole('link', { name: 'All tools' }).click()
+  await expect(page).toHaveURL(/\/tools$/)
+})

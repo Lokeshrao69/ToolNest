@@ -38,12 +38,12 @@ export default function PdfSplit({ tool }: ToolProps) {
     if (handed?.[0]) add([handed[0]])
   }, [tool.id, add])
 
+  // Suggest a default once the page count is known, without overwriting anything the user typed.
   useEffect(() => {
-    if (count >= 2 && !ranges) {
-      const half = Math.ceil(count / 2)
-      setRanges(`1-${half}, ${half + 1}-${count}`)
-    } else if (count === 1 && !ranges) setRanges('1')
-  }, [count, ranges])
+    if (!count) return
+    const half = Math.ceil(count / 2)
+    setRanges((prev) => prev || (count === 1 ? '1' : `1-${half}, ${half + 1}-${count}`))
+  }, [count])
 
   const plan = useMemo((): { groups: number[][]; error?: string } => {
     if (!count) return { groups: [] }

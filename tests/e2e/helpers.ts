@@ -96,7 +96,12 @@ export function trackErrors(page: Page): string[] {
   return errors
 }
 
-/** The hidden file input inside the first dropzone. */
+/** The hidden file input of the first dropzone, once the page has hydrated and it accepts files. */
 export function fileInput(page: Page) {
-  return page.locator('input[type=file]').first()
+  return {
+    async setInputFiles(files: Parameters<ReturnType<Page['locator']>['setInputFiles']>[0]) {
+      await page.locator('[data-dropzone="ready"]').first().waitFor()
+      await page.locator('[data-dropzone="ready"] input[type=file]').first().setInputFiles(files)
+    },
+  }
 }
