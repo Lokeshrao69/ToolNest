@@ -22,12 +22,12 @@ const LAST_UPDATED = formatDate(PAGES_UPDATED)
 export function About() {
   return (
     <Page
-      title="About Toolnest"
+      title="About UsePDFTools"
       lead="A free collection of everyday utilities that respects your time and your files."
     >
       <p>
         Most “free online tool” sites make you upload files to a server you know nothing about, wait in a queue, dodge pop-ups,
-        and then ask you to sign up to download the result. Toolnest takes a different approach: wherever it is technically
+        and then ask you to sign up to download the result. UsePDFTools takes a different approach: wherever it is technically
         possible, the work happens inside your own browser.
       </p>
       <h2>Principles</h2>
@@ -40,7 +40,7 @@ export function About() {
       </ul>
       <h2>How it works</h2>
       <p>
-        Toolnest is a static website. Your browser downloads the code for a tool — for example the PDF engine used by
+        UsePDFTools is a static website. Your browser downloads the code for a tool — for example the PDF engine used by
         Merge PDF — and then runs it locally. Images are encoded with the codecs already built into your browser, PDFs are handled
         by the open-source pdf.js and pdf-lib libraries, and ZIP files by fflate. Because nothing is uploaded, results are often
         faster than server-based tools too.
@@ -76,7 +76,7 @@ export function Privacy() {
     <Page title="Privacy policy" lead={`Last updated ${LAST_UPDATED}. Short version: ${short}`}>
       <h2>Your files</h2>
       <p>
-        Every tool currently on Toolnest processes files <strong>locally in your browser</strong>. When you add a PDF, image or
+        Every tool currently on UsePDFTools processes files <strong>locally in your browser</strong>. When you add a PDF, image or
         any other file, it is read into this browser tab’s memory and processed there. It is not uploaded, stored or logged by us,
         and it disappears when you close or reload the tab.
       </p>
@@ -90,7 +90,7 @@ export function Privacy() {
         page. It is not transmitted, saved or logged.
       </p>
       <h2>What is stored in your browser</h2>
-      <p>Toolnest uses your browser’s localStorage — not cookies — for three things:</p>
+      <p>UsePDFTools uses your browser’s localStorage — not cookies — for three things:</p>
       <ul>
         <li><code>et:favorites</code> — the tools you starred;</li>
         <li><code>et:recent</code> — the last few tools you opened;</li>
@@ -117,7 +117,7 @@ export function Privacy() {
         {site.analyticsEvents && (
           <p>
             We also count a few events: which tool finished a job or reported an error (the tool’s name only, never the file, its
-            name or the error details), and the words typed into Toolnest’s own search box, shortened to 40 characters. Search
+            name or the error details), and the words typed into the site’s own search box, shortened to 40 characters. Search
             words that look like an email address or contain a long number are discarded and never sent.
           </p>
         )}
@@ -132,7 +132,7 @@ export function Privacy() {
         </p>
       ) : (
         <p>
-          Toolnest contains <strong>no analytics, advertising or tracking scripts</strong> and sets no cookies.
+          UsePDFTools contains <strong>no analytics, advertising or tracking scripts</strong> and sets no cookies.
         </p>
       )}
       <h2>Hosting</h2>
@@ -154,7 +154,7 @@ export function Privacy() {
         </p>
       )}
       <h2>Children</h2>
-      <p>Toolnest does not knowingly collect any personal information from anyone, including children.</p>
+      <p>UsePDFTools does not knowingly collect any personal information from anyone, including children.</p>
       <h2>Changes and contact</h2>
       <p>
         If this policy changes, the date at the top will change too.{' '}
@@ -171,9 +171,9 @@ export function Privacy() {
 export function Terms() {
   return (
     <Page title="Terms of use" lead={`Last updated ${LAST_UPDATED}.`}>
-      <h2>Using Toolnest</h2>
+      <h2>Using UsePDFTools</h2>
       <p>
-        Toolnest is free to use for personal and commercial purposes. You don’t need an account. By using the site you agree to
+        UsePDFTools is free to use for personal and commercial purposes. You don’t need an account. By using the site you agree to
         these terms.
       </p>
       <h2>Your content</h2>
@@ -190,7 +190,7 @@ export function Terms() {
       </p>
       <h2>Limitation of liability</h2>
       <p>
-        To the extent permitted by law, Toolnest and its contributors are not liable for any loss or damage arising from the
+        To the extent permitted by law, UsePDFTools and its contributors are not liable for any loss or damage arising from the
         use of the site, including loss of data.
       </p>
       <h2>Acceptable use</h2>
@@ -204,13 +204,13 @@ export function Terms() {
 export function Faq() {
   return (
     <Page title="Frequently asked questions" lead="Quick answers about privacy, cost, limits and browser support. Each tool page also has its own FAQ.">
-      <h2>Using Toolnest</h2>
+      <h2>Using UsePDFTools</h2>
       <div className="not-prose mt-2">
         <FaqList items={generalFaq} />
       </div>
       <p className="mt-8">
         Still have a question?{' '}
-        {hasContact() ? <Link to="/contact">Get in touch</Link> : <Link to="/about">Read more about how Toolnest works</Link>}.
+        {hasContact() ? <Link to="/contact">Get in touch</Link> : <Link to="/about">Read more about how UsePDFTools works</Link>}.
       </p>
     </Page>
   )
@@ -239,7 +239,7 @@ export function Contact() {
       <h2>When reporting a problem</h2>
       <p>
         Please mention the tool, your browser and device, and what you expected to happen. Don’t send the file itself unless it
-        contains nothing private: Toolnest never sees your files, so we can only reproduce a problem with a file you choose to
+        contains nothing private: UsePDFTools never sees your files, so we can only reproduce a problem with a file you choose to
         share.
       </p>
     </Page>

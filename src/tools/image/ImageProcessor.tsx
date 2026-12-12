@@ -274,7 +274,7 @@ export default function ImageProcessor({ tool, preset }: ToolProps) {
         />
         {device.lowMemory && (
           <Notice tone="warning" className="mt-4" title="Your device reports limited memory">
-            Very large images may fail. Toolnest processes one image at a time on this device.
+            Very large images may fail. UsePDFTools processes one image at a time on this device.
           </Notice>
         )}
       </div>

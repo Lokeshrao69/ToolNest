@@ -1,6 +1,6 @@
 # SEO report
 
-Date: 2026-12-10. Stack: Vite + React 19, prerendered to static HTML at build time, hosted on Cloudflare Pages (and optionally Vercel).
+Date: 2026-12-10, updated 2026-12-12 (rename to UsePDFTools, primary domain `https://usepdftools.online`). Stack: Vite + React 19, prerendered to static HTML at build time, hosted on Cloudflare Pages (and optionally Vercel).
 **Results marked "measured" were produced by the tools named. Anything marked "hypothesis" or "target" is not a measurement.**
 
 ## 1. Starting point (audit)
@@ -14,8 +14,8 @@ Problems found and fixed:
 
 | Problem | Impact | Fix |
 |---|---|---|
-| Brand inconsistency: the site called itself "EverythingTool" while the product is Toolnest | Confusing brand signals for users and search engines | Renamed everywhere: UI, titles, JSON-LD, manifest, share images, docs |
-| Default canonical domain `everythingtool.pages.dev` was wrong | Canonicals and sitemap pointed at a domain that isn't the site | Default is now `https://usetoolnest.pages.dev`; set `VITE_SITE_URL` for a custom domain |
+| Brand inconsistency: the site called itself "EverythingTool" while the product was Toolnest | Confusing brand signals for users and search engines | Renamed everywhere: UI, titles, JSON-LD, manifest, share images, docs. On 2026-12-12 the brand became **UsePDFTools** (see §12) |
+| Default canonical domain `everythingtool.pages.dev` was wrong | Canonicals and sitemap pointed at a domain that isn't the site | Default became `https://usetoolnest.pages.dev`, and is now `https://usepdftools.online` (see §12); `VITE_SITE_URL` overrides it |
 | The Vercel build derived its canonical URL from the Vercel domain | Two copies of the site, each claiming to be canonical (duplicate content) | Every deployment points canonicals at the one primary domain |
 | Sitemap `lastmod` was the build date for every URL | Misleading freshness signal; search engines learn to ignore it | `lastmod` comes from content dates in the registry and guides (`added`, `updated`, `published`, `PAGES_UPDATED`) |
 | Preview deployments indexable | A risk of half-finished copies being indexed | Vercel previews (`VERCEL_ENV`), and Cloudflare branches when `PRODUCTION_BRANCH` is set, get `noindex` meta, `X-Robots-Tag` (Cloudflare) and an empty sitemap |
@@ -30,7 +30,7 @@ Problems found and fixed:
 
 ## 2. What was implemented
 
-- **Brand:** Toolnest everywhere, with regenerated Open Graph images (`public/og/*.png`, one per tool plus a default) and icons.
+- **Brand:** UsePDFTools everywhere, with regenerated Open Graph images (`public/og/*.png`, one per tool plus a default) and icons.
 - **Metadata** (`src/lib/seo.ts`):
   - title, description, self-referencing canonical, `robots` (with `max-image-preview:large`);
   - Open Graph (type, site_name, locale, image with size and alt), Twitter card with image alt;
@@ -93,7 +93,7 @@ URLs stay `/<category>/<tool>` (for example `/pdf/compress`, `/image/jpg-to-png`
 
 Not indexed: `/favorites` (personal; noindex, not in the sitemap) and unknown URLs (404 status, noindex).
 
-**Sitemap:** `https://usetoolnest.pages.dev/sitemap.xml`, or your `VITE_SITE_URL` + `/sitemap.xml`. It is referenced from `robots.txt`.
+**Sitemap:** `https://usepdftools.online/sitemap.xml`, or your `VITE_SITE_URL` + `/sitemap.xml`. It is referenced from `robots.txt`.
 
 ## 4. Keyword targeting (hypotheses)
 
@@ -154,30 +154,23 @@ INP can only be measured with real users. Watch it in Search Console → Core We
 
 ## 7. Google Search Console
 
-1. Open https://search.google.com/search-console and add a property.
-   - **URL prefix** `https://usetoolnest.pages.dev/` is easiest on a `pages.dev` domain.
-   - A **Domain** property needs DNS access, so it's only possible on a custom domain.
-2. Choose the **HTML tag** method and copy only the `content="…"` value.
-3. Set it as the build variable `VITE_GOOGLE_SITE_VERIFICATION` in Cloudflare Pages (Settings → Variables), then redeploy.
-4. Click **Verify** in Search Console.
-5. Open **Sitemaps**, submit `sitemap.xml`, and check that it reports about 39 discovered URLs.
-6. Use **URL Inspection** on the homepage and one tool page; request indexing if they aren't indexed yet.
-7. After a few weeks, review **Performance** (queries, pages) and **Core Web Vitals**.
+**Done** for `https://usepdftools.online` (verified by the site owner).
+
+- A Search Console **change of address** from `usetoolnest.pages.dev` to `usepdftools.online` was submitted on 2026-12-12.
+- Sitemap: `https://usepdftools.online/sitemap.xml`.
+- Next: use **URL Inspection** on the homepage and one tool page and request indexing if needed. After a few weeks, review **Performance** (queries, pages) and **Core Web Vitals**.
+- The verification token, if used, is the build variable `VITE_GOOGLE_SITE_VERIFICATION` in Cloudflare Pages (Settings → Variables). No token is stored in the code.
 
 ## 8. Bing Webmaster Tools
 
-1. Go to https://www.bing.com/webmasters. The quickest route is **Import from Google Search Console** once Google is verified.
-2. Alternatively, choose the meta tag option, set its `content` value as `VITE_BING_SITE_VERIFICATION`, redeploy and verify.
-3. Submit `https://usetoolnest.pages.dev/sitemap.xml` under **Sitemaps**.
-
-None of these steps have been done: they need your accounts. No verification tokens were invented.
+**Done** for `https://usepdftools.online` (set up by the site owner). Its sitemap is `https://usepdftools.online/sitemap.xml`. A meta-tag token, if used, goes in `VITE_BING_SITE_VERIFICATION`.
 
 ## 9. Adding a new tool (SEO checklist)
 
 1. Add the processing logic, UI and tests (see ARCHITECTURE.md).
 2. Add one entry in `src/registry/tools.ts`:
    - `slug`, `name`, `description`, `intro`, `keywords` (used by on-site search);
-   - `seo.title` (≤ about 60 characters; the brand is appended automatically), `seo.description` (70–170 characters, unique);
+   - `seo.title` (≤ 56 characters: " | UsePDFTools" is appended automatically and the SEO check warns above 70), `seo.description` (70–170 characters, unique);
    - `howTo`, `useCases`, `faq` (true statements only), `related` (existing tool ids), `added` (today's date).
 3. Run `npm run assets` for its share image, then `npm run build`. Metadata, breadcrumbs, structured data, sitemap entry, category placement, homepage tile and related links follow automatically. The SEO check fails the build on duplicate titles, broken links, orphans or invalid structured data.
 4. When you meaningfully change a tool's page, set `updated` so the sitemap's `lastmod` changes.
@@ -196,7 +189,7 @@ Searches such as "compress pdf to 100 kb" or "resize photo to 20 kb" (common for
 
 ## 11. Remaining issues and recommendations
 
-- **Custom domain:** a domain you own (for example `toolnest.app`) builds brand trust and lets you verify a Domain property. Set `VITE_SITE_URL` when you add it. (Not purchased: needs your approval.)
+- **Custom domain:** done. `https://usepdftools.online` is the primary domain (see §12).
 - **Contact page:** it is hidden until you set `VITE_CONTACT_EMAIL` or `VITE_REPO_URL`/`VITE_FEEDBACK_URL`. A visible contact method strengthens trust.
 - **"Popular tools" from real usage:** there is no usage data yet, so the homepage shows every tool rather than a made-up "popular" list. Once analytics has data, the `popular` flags in the registry can be set from it.
 - **Product events** need a Vercel plan that records custom events; Cloudflare Web Analytics has no custom events.
@@ -204,4 +197,11 @@ Searches such as "compress pdf to 100 kb" or "resize photo to 20 kb" (common for
 - **Content growth:** the next guides should match new tools, for example a password generator guide once that tool exists. Don't publish guides for tools that don't exist.
 - **Guides use the default share image.** Per-guide images can be generated the same way as tool images if guides get shared a lot.
 - **Cross-browser:** automated tests run on Chromium only; Firefox and Safari still need checking.
-- **Backlinks and distribution** are outside the code. Listing Toolnest on directories of privacy-friendly or open-source tools, and answering questions where a tool genuinely helps, is the honest way to build them.
+- **Backlinks and distribution** are outside the code. Listing UsePDFTools on directories of privacy-friendly or open-source tools, and answering questions where a tool genuinely helps, is the honest way to build them.
+
+## 12. Domain and redirects (2026-12-12)
+
+- **Primary domain:** `https://usepdftools.online` (Cloudflare Pages, production branch `develop`). It is the default `VITE_SITE_URL`, so canonicals, `og:url`, JSON-LD (WebSite, Organization, SearchAction), the sitemap and robots.txt all use it.
+- **Redirects:** `usetoolnest.pages.dev`, `usepdftools.info` and the `www` hostname send a 301 to `https://usepdftools.online` at Cloudflare, with the path kept. There are no redirects in the code.
+- **Brand:** renamed from Toolnest to UsePDFTools. URL paths and the browser storage keys (`et:favorites`, `et:recent`, `et:theme`) did not change, so indexed URLs and saved favorites still work.
+- **Search Console:** change of address from `usetoolnest.pages.dev` submitted on 2026-12-12. Bing is set up for the new domain.

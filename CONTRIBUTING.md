@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for helping. A few principles keep Toolnest trustworthy:
+Thanks for helping. A few principles keep UsePDFTools trustworthy:
 
 1. **No uploads by default.** Process data in the browser. If a feature truly needs a server, open an issue first; such tools must be clearly labelled and must not use the "Processed on your device" badge.
 2. **No placeholders.** Don't add a tool to `src/registry/tools.ts` until it works and has tests that check real output.

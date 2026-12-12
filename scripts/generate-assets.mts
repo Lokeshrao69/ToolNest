@@ -24,7 +24,7 @@ const base = `<style>@font-face{font-family:G;src:url(data:font/woff2;base64,${f
 
 function og(title: string, subtitle: string, label: string, hue: number) {
   return `${base}<div style="width:1200px;height:630px;background:#fdfcfb;padding:72px 80px;display:flex;flex-direction:column;justify-content:space-between;color:#24201c">
-  <div style="display:flex;align-items:center;gap:16px;font-size:30px;font-weight:600">${mark(44)}<span>Tool<span style="color:#7a736c">nest</span></span></div>
+  <div style="display:flex;align-items:center;gap:16px;font-size:30px;font-weight:600">${mark(44)}<span>UsePDF<span style="color:#7a736c">Tools</span></span></div>
   <div>
     <div style="display:inline-block;padding:8px 18px;border-radius:999px;background:oklch(0.95 0.035 ${hue});color:oklch(0.47 0.14 ${hue});font-size:24px;font-weight:600;margin-bottom:26px">${esc(label)}</div>
     <div style="font-size:84px;font-weight:650;letter-spacing:-0.03em;line-height:1.02">${esc(title)}</div>

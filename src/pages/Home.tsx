@@ -110,7 +110,7 @@ export function Home() {
             Your files stay yours.
           </h2>
           <p className="mt-3 leading-7 text-muted">
-            Every tool currently on Toolnest runs entirely inside your browser. When you compress an image or merge a PDF, the
+            Every tool currently on UsePDFTools runs entirely inside your browser. When you compress an image or merge a PDF, the
             work happens on your own device — the file is never uploaded to a server, so there is nothing for us to store, read or
             leak.
           </p>

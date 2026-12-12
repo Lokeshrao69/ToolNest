@@ -32,7 +32,7 @@ export interface PdfInfo {
   hasOutline: boolean
 }
 
-const PRODUCER = 'Toolnest (pdf-lib)'
+const PRODUCER = 'UsePDFTools (pdf-lib)'
 
 export async function openPdf({ bytes, password }: PdfInput): Promise<PDFDocument> {
   let probe: PDFDocument

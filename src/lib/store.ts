@@ -85,7 +85,7 @@ export function toggleFavorite(id: string): void {
   favoritesStore.set((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]))
 }
 
-/** Removes everything Toolnest keeps in this browser. */
+/** Removes everything UsePDFTools keeps in this browser. */
 export function clearLocalData(): void {
   favoritesStore.set([])
   recentStore.set([])

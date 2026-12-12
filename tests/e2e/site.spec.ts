@@ -109,7 +109,7 @@ test('header links to Buy Me a Coffee in a new tab', async ({ page }) => {
 test('a thank-you card appears after the first download only, and can be closed', async ({ page }) => {
   await page.goto('/generators/qr-code')
   await page.getByLabel('Website address').fill('example.com')
-  const card = page.getByRole('complementary', { name: 'Support Toolnest' })
+  const card = page.getByRole('complementary', { name: 'Support UsePDFTools' })
   await expect(card).toHaveCount(0)
   await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'PNG' }).click()])
   await expect(card).toBeVisible()
@@ -142,7 +142,7 @@ test('category pages introduce the category and link to other categories', async
 test('FAQ page answers common questions', async ({ page }) => {
   await page.goto('/faq')
   await page.getByText('Are my files uploaded to a server?').click()
-  await expect(page.getByText(/Every tool currently on Toolnest processes your files inside your browser tab/)).toBeVisible()
+  await expect(page.getByText(/Every tool currently on UsePDFTools processes your files inside your browser tab/)).toBeVisible()
 })
 
 test('share button copies the canonical link', async ({ page, context, isMobile }) => {

@@ -13,7 +13,7 @@ const imagePrivacyFaq = {
 }
 const signedPdfFaq = {
   q: 'What happens to digitally signed PDFs?',
-  a: 'Any change to a signed PDF invalidates its signature, because the signature covers the exact bytes of the original file. Toolnest warns you when it detects a signature so you can keep the original if the signature matters.',
+  a: 'Any change to a signed PDF invalidates its signature, because the signature covers the exact bytes of the original file. UsePDFTools warns you when it detects a signature so you can keep the original if the signature matters.',
 }
 const encryptedPdfFaq = {
   q: 'Can I use password-protected PDFs?',
@@ -144,7 +144,7 @@ export const tools: ToolMeta[] = [
     ],
     added: '2026-12-10',
     seo: {
-      title: 'Compress PDF online free — reduce PDF file size privately',
+      title: 'Compress PDF online free — reduce PDF size privately',
       description:
         'Reduce PDF file size in your browser. Lossless optimisation or strong compression, with an honest before-and-after size. No upload, no signup.',
     },
@@ -165,7 +165,7 @@ export const tools: ToolMeta[] = [
       },
       {
         q: 'Can the result be larger than the original?',
-        a: 'Yes, occasionally — for example when a text-only PDF is rasterised. Toolnest shows both sizes and tells you when the original is smaller, so you can simply keep it.',
+        a: 'Yes, occasionally — for example when a text-only PDF is rasterised. UsePDFTools shows both sizes and tells you when the original is smaller, so you can simply keep it.',
       },
       encryptedPdfFaq,
       signedPdfFaq,
@@ -635,7 +635,7 @@ export const tools: ToolMeta[] = [
       pdfPrivacyFaq,
       {
         q: 'Can it unlock a PDF if I don’t know the password?',
-        a: 'No. You must enter the password that opens the file. Toolnest doesn’t guess, crack or bypass passwords.',
+        a: 'No. You must enter the password that opens the file. UsePDFTools doesn’t guess, crack or bypass passwords.',
       },
       {
         q: 'Is my password sent anywhere?',
@@ -735,7 +735,7 @@ export const tools: ToolMeta[] = [
       imagePrivacyFaq,
       {
         q: 'Will resizing make my image blurry?',
-        a: 'Shrinking keeps images sharp — Toolnest downsizes in several high-quality steps. Enlarging beyond the original size cannot add detail, so large upscales look soft.',
+        a: 'Shrinking keeps images sharp — UsePDFTools downsizes in several high-quality steps. Enlarging beyond the original size cannot add detail, so large upscales look soft.',
       },
       {
         q: 'What happens when I lock the aspect ratio?',
@@ -1379,7 +1379,7 @@ const imageSizes: SizePage[] = [
 
 const kbFaq = {
   q: 'Why is the result a little smaller than the limit?',
-  a: 'Some sites count 1 KB as 1000 bytes and others as 1024. Toolnest aims below the stricter one, so the file is accepted either way.',
+  a: 'Some sites count 1 KB as 1000 bytes and others as 1024. UsePDFTools aims below the stricter one, so the file is accepted either way.',
 }
 
 function pdfSizePage(s: SizePage): ToolMeta {

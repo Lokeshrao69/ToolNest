@@ -1,6 +1,6 @@
 {
-  "name": "Toolnest",
-  "short_name": "Toolnest",
+  "name": "UsePDFTools",
+  "short_name": "UsePDFTools",
   "description": "Free online tools for PDFs, images, files, text and developers. Private, no signup.",
   "start_url": "/",
   "scope": "/",

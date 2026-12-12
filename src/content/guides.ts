@@ -54,7 +54,7 @@ export const guides: Guide[] = [
         ],
       },
       {
-        heading: 'How to compress a PDF with Toolnest',
+        heading: 'How to compress a PDF with UsePDFTools',
         steps: [
           'Open Compress PDF and add your file. It is read by your browser and is not uploaded.',
           'Start with the lossless option and check the size of the result.',
@@ -75,7 +75,7 @@ export const guides: Guide[] = [
   },
   {
     slug: 'jpg-png-webp-which-format',
-    title: 'JPG, PNG or WebP? How to choose and convert image formats',
+    title: 'JPG, PNG or WebP? How to choose the right image format',
     description:
       'What JPG, PNG and WebP are each good at, when converting helps (and when it doesn’t), and how to convert images in your browser for free.',
     published: '2026-12-10',
@@ -99,7 +99,7 @@ export const guides: Guide[] = [
         ],
       },
       {
-        heading: 'How to convert images with Toolnest',
+        heading: 'How to convert images with UsePDFTools',
         steps: [
           'Open the converter for your target format, for example JPG to PNG or PNG to JPG, or the general Image Converter.',
           'Add one image or a whole batch. Images are converted by your browser and are not uploaded.',
@@ -136,7 +136,7 @@ export const guides: Guide[] = [
         ],
       },
       {
-        heading: 'How to hit a target size with Toolnest',
+        heading: 'How to hit a target size with UsePDFTools',
         steps: [
           'Open Compress Image and add your photo. It is processed by your browser and never uploaded.',
           'Choose JPG as the output if the form requires JPG; many forms do.',
@@ -175,12 +175,12 @@ export const guides: Guide[] = [
       {
         heading: 'Static codes don’t expire',
         paragraphs: [
-          'Some QR services encode a short link to their own server, which then redirects to your page. If that service stops or starts charging, the printed code stops working. Toolnest encodes your content directly in the code, so it works for as long as your link does, with no redirect and no tracking.',
+          'Some QR services encode a short link to their own server, which then redirects to your page. If that service stops or starts charging, the printed code stops working. UsePDFTools encodes your content directly in the code, so it works for as long as your link does, with no redirect and no tracking.',
           'The trade-off is that the content can’t be changed after printing. To be able to change the destination later, encode a link on a website you control and redirect it there.',
         ],
       },
       {
-        heading: 'How to make a QR code with Toolnest',
+        heading: 'How to make a QR code with UsePDFTools',
         steps: [
           'Open the QR Code Generator and choose what to encode: a link, text, email, phone number or Wi-Fi network.',
           'Enter the content. The preview updates as you type.',
@@ -248,7 +248,7 @@ export const guides: Guide[] = [
       {
         heading: 'Large numbers',
         paragraphs: [
-          'JavaScript, and therefore every browser-based JSON tool, stores numbers as 64-bit floating point. Integers larger than 9,007,199,254,740,991 (2⁵³ − 1), such as some database IDs, lose precision when parsed. Toolnest detects this and warns you, so you know not to rely on the reformatted value. APIs often send such IDs as strings for this reason.',
+          'JavaScript, and therefore every browser-based JSON tool, stores numbers as 64-bit floating point. Integers larger than 9,007,199,254,740,991 (2⁵³ − 1), such as some database IDs, lose precision when parsed. UsePDFTools detects this and warns you, so you know not to rely on the reformatted value. APIs often send such IDs as strings for this reason.',
         ],
       },
     ],

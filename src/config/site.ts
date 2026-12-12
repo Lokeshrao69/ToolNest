@@ -7,11 +7,11 @@ function clean(url: string | undefined): string {
 const repoUrl = clean(env.VITE_REPO_URL)
 
 export const site = {
-  name: 'Toolnest',
+  name: 'UsePDFTools',
   tagline: 'Every tool you need. One website. Completely free.',
   secondaryTagline: 'Your files stay yours. No signup. No unnecessary uploads. No nonsense.',
   /** Absolute origin used for canonical URLs, sitemap and Open Graph. */
-  url: clean(env.VITE_SITE_URL) || 'https://usetoolnest.pages.dev',
+  url: clean(env.VITE_SITE_URL) || 'https://usepdftools.online',
   /** Optional public repository; links are hidden when empty. */
   repoUrl,
   feedbackUrl: clean(env.VITE_FEEDBACK_URL) || (repoUrl ? `${repoUrl}/issues/new` : ''),
