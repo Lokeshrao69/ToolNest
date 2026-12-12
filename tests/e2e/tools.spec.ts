@@ -122,7 +122,11 @@ test.describe('PDF tools', () => {
   test('splits by ranges into a ZIP', async ({ page }) => {
     await page.goto('/pdf/split')
     await fileInput(page).setInputFiles(file('doc.pdf', 'application/pdf', await pdfBuffer(6)))
-    await expect(page.getByLabel('Page ranges')).toHaveValue('1-3, 4-6')
+    await expect(page.getByText('6 pages')).toBeVisible()
+    // Nothing is filled in for the user, and the button waits until they type ranges.
+    await expect(page.getByLabel('Page ranges')).toHaveValue('')
+    await expect(page.getByRole('button', { name: 'Split PDF' })).toBeDisabled()
+    await page.getByLabel('Page ranges').fill('1-3, 4-6')
     await page.getByRole('button', { name: 'Split PDF' }).click()
     const out = await download(page, () => page.getByRole('button', { name: 'Download all as ZIP' }).click())
     const entries = unzip(out.data)

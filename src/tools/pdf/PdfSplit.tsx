@@ -39,16 +39,10 @@ export default function PdfSplit({ tool }: ToolProps) {
     if (handed?.[0]) add([handed[0]])
   }, [tool.id, add])
 
-  // Suggest a default once the page count is known, without overwriting anything the user typed.
-  useEffect(() => {
-    if (!count) return
-    const half = Math.ceil(count / 2)
-    setRanges((prev) => prev || (count === 1 ? '1' : `1-${half}, ${half + 1}-${count}`))
-  }, [count])
-
   const plan = useMemo((): { groups: number[][]; error?: string } => {
     if (!count) return { groups: [] }
-    if (mode === 'ranges') return parsePageRanges(ranges, count)
+    // An empty field is not an error: the user just hasn't typed yet. The Split button stays disabled until they do.
+    if (mode === 'ranges') return ranges.trim() ? parsePageRanges(ranges, count) : { groups: [] }
     if (mode === 'every') {
       const n = Number(every)
       if (!Number.isInteger(n) || n < 1) return { groups: [], error: 'Enter a whole number of pages, 1 or more.' }
@@ -166,7 +160,7 @@ export default function PdfSplit({ tool }: ToolProps) {
                           {content}
                         </button>
                       ) : (
-                        <div className={cn(groupIndex < 0 && 'opacity-40')}>{content}</div>
+                        <div className={cn(plan.groups.length > 0 && groupIndex < 0 && 'opacity-40')}>{content}</div>
                       )}
                     </li>
                   )
