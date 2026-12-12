@@ -23,6 +23,7 @@ describe('page ranges', () => {
   it('parses ranges, singles and open ranges', () => {
     expect(parsePageRanges('1-3, 5, 8-', 10).groups).toEqual([[0, 1, 2], [4], [7, 8, 9]])
     expect(parsePageRanges('-2', 5).groups).toEqual([[0, 1]])
+    expect(parsePageRanges('1-3\n5\n\n8-10', 10).groups).toEqual([[0, 1, 2], [4], [7, 8, 9]])
     expect(parsePageRanges('3-1', 5).groups).toEqual([[2, 1, 0]])
     expect(parsePageRanges(' 2 to 4 ', 5).groups).toEqual([[1, 2, 3]])
   })

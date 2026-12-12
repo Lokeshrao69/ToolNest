@@ -1,4 +1,4 @@
-import { useId, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes } from 'react'
+import { useId, useLayoutEffect, useRef, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from 'react'
 import { cn } from '@/lib/cn'
 
 export const inputClass =
@@ -30,6 +30,51 @@ export function TextField({
       <input
         id={id}
         className={inputClass}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? errId : undefined}
+        {...props}
+      />
+      {error && (
+        <p id={errId} className="mt-1.5 text-xs text-danger">
+          {error}
+        </p>
+      )}
+    </div>
+  )
+}
+
+/**
+ * A text box that wraps long input onto new lines and grows with it (up to a limit, then scrolls), so everything
+ * typed stays visible. Used where a value can get long, such as a list of page ranges.
+ */
+export function TextAreaField({
+  label,
+  hint,
+  error,
+  className,
+  value,
+  ...props
+}: TextareaHTMLAttributes<HTMLTextAreaElement> & { label: ReactNode; hint?: ReactNode; error?: string; value: string }) {
+  const id = useId()
+  const errId = `${id}-err`
+  const ref = useRef<HTMLTextAreaElement>(null)
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!el) return
+    el.style.height = 'auto'
+    el.style.height = `${el.scrollHeight + el.offsetHeight - el.clientHeight}px`
+  }, [value])
+  return (
+    <div className={className}>
+      <Label htmlFor={id} hint={hint}>
+        {label}
+      </Label>
+      <textarea
+        ref={ref}
+        id={id}
+        rows={1}
+        value={value}
+        className={cn(inputClass, 'block h-auto min-h-10 max-h-40 resize-none overflow-y-auto py-2 leading-5 break-words')}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? errId : undefined}
         {...props}

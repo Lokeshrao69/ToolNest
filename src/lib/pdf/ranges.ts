@@ -9,7 +9,7 @@ export interface RangeParse {
 
 export function parsePageRanges(input: string, pageCount: number): RangeParse {
   const parts = input
-    .split(/[,;]+/)
+    .split(/[,;\n]+/)
     .map((p) => p.trim())
     .filter(Boolean)
   if (parts.length === 0) return { groups: [], error: 'Enter at least one page or range, for example 1-3, 5.' }

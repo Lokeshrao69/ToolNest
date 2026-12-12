@@ -15,7 +15,7 @@ import { PdfThumbnail } from '@/components/pdf/PdfThumbnail'
 import { PageScroller } from '@/components/pdf/PageScroller'
 import { PasswordForm } from '@/components/pdf/PasswordForm'
 import { PdfNotices } from '@/components/pdf/PdfNotices'
-import { Segmented, TextField } from '@/components/ui/Field'
+import { Segmented, TextAreaField, TextField } from '@/components/ui/Field'
 import { Notice } from '@/components/ui/Notice'
 import { Button } from '@/components/ui/Button'
 import { Spinner } from '@/components/ui/Progress'
@@ -183,7 +183,7 @@ export default function PdfSplit({ tool }: ToolProps) {
           ]}
         />
         {mode === 'ranges' && (
-          <TextField
+          <TextAreaField
             label="Page ranges"
             hint="each range → one file"
             value={ranges}
