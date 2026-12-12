@@ -10,6 +10,7 @@ import { FileDropzone } from '@/components/tool/FileDropzone'
 import { Results, type OutputFile } from '@/components/tool/Results'
 import { RunBar } from '@/components/tool/RunBar'
 import { PdfThumbnail } from '@/components/pdf/PdfThumbnail'
+import { PageScroller } from '@/components/pdf/PageScroller'
 import { PasswordForm } from '@/components/pdf/PasswordForm'
 import { PdfNotices } from '@/components/pdf/PdfNotices'
 import { Button } from '@/components/ui/Button'
@@ -102,70 +103,72 @@ export default function PdfMerge({ tool }: ToolProps) {
             <ArrowDownAZ className="h-4 w-4" aria-hidden /> Sort by name
           </Button>
         </div>
-        <ol className="space-y-2" aria-label="Files to merge, in order">
-          {files.map((f, i) => (
-            <li
-              key={f.id}
-              draggable={f.status === 'ready'}
-              onDragStart={(e) => {
-                setDragId(f.id)
-                e.dataTransfer.effectAllowed = 'move'
-              }}
-              onDragEnd={() => setDragId(null)}
-              onDragOver={(e) => {
-                e.preventDefault()
-                if (dragId === null || dragId === f.id) return
-                const from = files.findIndex((x) => x.id === dragId)
-                if (from !== -1 && from !== i) move(from, i)
-              }}
-              className={cn(
-                'rounded-xl border border-border bg-surface p-2.5 transition-shadow',
-                dragId === f.id && 'opacity-60 shadow-pop',
-              )}
-            >
-              <div className="flex items-center gap-3">
-                <GripVertical className="h-4 w-4 shrink-0 cursor-grab text-subtle" aria-hidden />
-                <span className="w-5 text-center text-xs text-muted tabular-nums">{i + 1}</span>
-                <div className="w-11 shrink-0">
-                  {f.doc ? (
-                    <PdfThumbnail doc={f.doc} page={1} width={44} />
-                  ) : (
-                    <div className="flex aspect-[1/1.414] items-center justify-center rounded-md border border-border bg-surface-2">
-                      {f.status === 'loading' && <Spinner className="h-3 w-3 text-subtle" />}
-                    </div>
-                  )}
+        <PageScroller label="File list">
+          <ol className="space-y-2" aria-label="Files to merge, in order">
+            {files.map((f, i) => (
+              <li
+                key={f.id}
+                draggable={f.status === 'ready'}
+                onDragStart={(e) => {
+                  setDragId(f.id)
+                  e.dataTransfer.effectAllowed = 'move'
+                }}
+                onDragEnd={() => setDragId(null)}
+                onDragOver={(e) => {
+                  e.preventDefault()
+                  if (dragId === null || dragId === f.id) return
+                  const from = files.findIndex((x) => x.id === dragId)
+                  if (from !== -1 && from !== i) move(from, i)
+                }}
+                className={cn(
+                  'rounded-xl border border-border bg-surface p-2.5 transition-shadow',
+                  dragId === f.id && 'opacity-60 shadow-pop',
+                )}
+              >
+                <div className="flex items-center gap-3">
+                  <GripVertical className="h-4 w-4 shrink-0 cursor-grab text-subtle" aria-hidden />
+                  <span className="w-5 text-center text-xs text-muted tabular-nums">{i + 1}</span>
+                  <div className="w-11 shrink-0">
+                    {f.doc ? (
+                      <PdfThumbnail doc={f.doc} page={1} width={44} />
+                    ) : (
+                      <div className="flex aspect-[1/1.414] items-center justify-center rounded-md border border-border bg-surface-2">
+                        {f.status === 'loading' && <Spinner className="h-3 w-3 text-subtle" />}
+                      </div>
+                    )}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-medium" title={f.file.name}>
+                      {f.file.name}
+                    </p>
+                    <p className="text-xs text-muted">
+                      {formatBytes(f.file.size)}
+                      {f.info && <> · {pluralize(f.info.pageCount, 'page')}</>}
+                      {f.status === 'loading' && ' · reading…'}
+                      {f.status === 'error' && <span className="text-danger"> · {f.error}</span>}
+                    </p>
+                  </div>
+                  <div className="flex shrink-0 items-center">
+                    <button type="button" onClick={() => move(i, i - 1)} disabled={i === 0} className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted hover:bg-surface-2 disabled:opacity-30" aria-label={`Move ${f.file.name} up`}>
+                      <ArrowUp className="h-4 w-4" aria-hidden />
+                    </button>
+                    <button type="button" onClick={() => move(i, i + 1)} disabled={i === files.length - 1} className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted hover:bg-surface-2 disabled:opacity-30" aria-label={`Move ${f.file.name} down`}>
+                      <ArrowDown className="h-4 w-4" aria-hidden />
+                    </button>
+                    <button type="button" onClick={() => remove(f.id)} className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-subtle hover:bg-surface-2 hover:text-danger" aria-label={`Remove ${f.file.name}`}>
+                      <Trash2 className="h-4 w-4" aria-hidden />
+                    </button>
+                  </div>
                 </div>
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium" title={f.file.name}>
-                    {f.file.name}
-                  </p>
-                  <p className="text-xs text-muted">
-                    {formatBytes(f.file.size)}
-                    {f.info && <> · {pluralize(f.info.pageCount, 'page')}</>}
-                    {f.status === 'loading' && ' · reading…'}
-                    {f.status === 'error' && <span className="text-danger"> · {f.error}</span>}
-                  </p>
-                </div>
-                <div className="flex shrink-0 items-center">
-                  <button type="button" onClick={() => move(i, i - 1)} disabled={i === 0} className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted hover:bg-surface-2 disabled:opacity-30" aria-label={`Move ${f.file.name} up`}>
-                    <ArrowUp className="h-4 w-4" aria-hidden />
-                  </button>
-                  <button type="button" onClick={() => move(i, i + 1)} disabled={i === files.length - 1} className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted hover:bg-surface-2 disabled:opacity-30" aria-label={`Move ${f.file.name} down`}>
-                    <ArrowDown className="h-4 w-4" aria-hidden />
-                  </button>
-                  <button type="button" onClick={() => remove(f.id)} className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-subtle hover:bg-surface-2 hover:text-danger" aria-label={`Remove ${f.file.name}`}>
-                    <Trash2 className="h-4 w-4" aria-hidden />
-                  </button>
-                </div>
-              </div>
-              {f.status === 'password' && (
-                <div className="mt-2.5">
-                  <PasswordForm fileName={f.file.name} wrong={f.wrongPassword} onSubmit={(p) => unlock(f.id, p)} onCancel={() => remove(f.id)} />
-                </div>
-              )}
-            </li>
-          ))}
-        </ol>
+                {f.status === 'password' && (
+                  <div className="mt-2.5">
+                    <PasswordForm fileName={f.file.name} wrong={f.wrongPassword} onSubmit={(p) => unlock(f.id, p)} onCancel={() => remove(f.id)} />
+                  </div>
+                )}
+              </li>
+            ))}
+          </ol>
+        </PageScroller>
         <p className="sr-only" aria-live="polite">
           {announce}
         </p>

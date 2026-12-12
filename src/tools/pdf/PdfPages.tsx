@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight, FilePlus2, RotateCcw, RotateCw, Trash2, Undo2 } 
 import type { ToolProps } from '@/tools/types'
 import { SinglePdfTool, type ReadyPdf } from '@/components/pdf/SinglePdfTool'
 import { PdfThumbnail } from '@/components/pdf/PdfThumbnail'
+import { PageScroller } from '@/components/pdf/PageScroller'
 import { Button } from '@/components/ui/Button'
 import { normRotation } from '@/lib/pdf/edit-shared'
 import { pluralize } from '@/lib/format'
@@ -68,60 +69,62 @@ export default function PdfPages({ tool, preset }: ToolProps) {
       preview={(pdf) => {
         const l = listFor(pdf)
         return (
-          <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-4" aria-label="Pages">
-            {l.map((it, i) => {
-              const deg = normRotation(it.rotate)
-              const label = it.source === 'blank' ? `Blank page (position ${i + 1})` : `Page ${it.source + 1}`
-              return (
-                <li
-                  key={it.key}
-                  draggable={organize}
-                  onDragStart={() => setDragging(i)}
-                  onDragOver={(e) => organize && e.preventDefault()}
-                  onDrop={(e) => organize && onDrop(pdf, e, i)}
-                  onDragEnd={() => setDragging(null)}
-                  className={cn('rounded-lg border border-transparent p-1.5', dragging === i && 'opacity-50', organize && 'cursor-grab hover:border-border')}
-                >
-                  <button
-                    type="button"
-                    onClick={() => update(pdf, (list) => list.map((x) => (x.key === it.key ? { ...x, rotate: x.rotate + 90 } : x)))}
-                    aria-label={`Rotate ${label} clockwise`}
-                    className="flex aspect-square w-full items-center justify-center overflow-hidden rounded-md bg-surface-2"
+          <PageScroller label="Page list">
+            <ul className="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-4" aria-label="Pages">
+              {l.map((it, i) => {
+                const deg = normRotation(it.rotate)
+                const label = it.source === 'blank' ? `Blank page (position ${i + 1})` : `Page ${it.source + 1}`
+                return (
+                  <li
+                    key={it.key}
+                    draggable={organize}
+                    onDragStart={() => setDragging(i)}
+                    onDragOver={(e) => organize && e.preventDefault()}
+                    onDrop={(e) => organize && onDrop(pdf, e, i)}
+                    onDragEnd={() => setDragging(null)}
+                    className={cn('rounded-lg border border-transparent p-1.5', dragging === i && 'opacity-50', organize && 'cursor-grab hover:border-border')}
                   >
-                    <span className="block w-[70%] transition-transform duration-200 motion-reduce:transition-none" style={{ transform: `rotate(${deg}deg)` }}>
-                      {it.source === 'blank' ? (
-                        <span className="block aspect-[1/1.414] w-full rounded-md border border-dashed border-border-strong bg-white" />
-                      ) : (
-                        <PdfThumbnail doc={pdf.doc!} page={it.source + 1} width={140} />
-                      )}
-                    </span>
-                  </button>
-                  <div className="mt-1.5 flex items-center justify-between gap-1">
-                    <span className="text-xs text-muted tabular-nums">
-                      {it.source === 'blank' ? 'Blank' : it.source + 1}
-                      {deg !== 0 && <span className="text-subtle"> · {deg}°</span>}
-                    </span>
-                    {organize && (
-                      <span className="flex">
-                        <IconBtn label={`Move ${label} earlier`} disabled={i === 0} onClick={() => move(pdf, i, i - 1)}>
-                          <ArrowLeft />
-                        </IconBtn>
-                        <IconBtn label={`Move ${label} later`} disabled={i === l.length - 1} onClick={() => move(pdf, i, i + 1)}>
-                          <ArrowRight />
-                        </IconBtn>
-                        <IconBtn label={`Insert a blank page after ${label}`} onClick={() => update(pdf, (list) => [...list.slice(0, i + 1), { key: nextKey++, source: 'blank', rotate: 0 }, ...list.slice(i + 1)])}>
-                          <FilePlus2 />
-                        </IconBtn>
-                        <IconBtn label={`Delete ${label}`} onClick={() => update(pdf, (list) => list.filter((x) => x.key !== it.key))}>
-                          <Trash2 />
-                        </IconBtn>
+                    <button
+                      type="button"
+                      onClick={() => update(pdf, (list) => list.map((x) => (x.key === it.key ? { ...x, rotate: x.rotate + 90 } : x)))}
+                      aria-label={`Rotate ${label} clockwise`}
+                      className="flex aspect-square w-full items-center justify-center overflow-hidden rounded-md bg-surface-2"
+                    >
+                      <span className="block w-[70%] transition-transform duration-200 motion-reduce:transition-none" style={{ transform: `rotate(${deg}deg)` }}>
+                        {it.source === 'blank' ? (
+                          <span className="block aspect-[1/1.414] w-full rounded-md border border-dashed border-border-strong bg-white" />
+                        ) : (
+                          <PdfThumbnail doc={pdf.doc!} page={it.source + 1} width={140} />
+                        )}
                       </span>
-                    )}
-                  </div>
-                </li>
-              )
-            })}
-          </ul>
+                    </button>
+                    <div className="mt-1.5 flex items-center justify-between gap-1">
+                      <span className="text-xs text-muted tabular-nums">
+                        {it.source === 'blank' ? 'Blank' : it.source + 1}
+                        {deg !== 0 && <span className="text-subtle"> · {deg}°</span>}
+                      </span>
+                      {organize && (
+                        <span className="flex">
+                          <IconBtn label={`Move ${label} earlier`} disabled={i === 0} onClick={() => move(pdf, i, i - 1)}>
+                            <ArrowLeft />
+                          </IconBtn>
+                          <IconBtn label={`Move ${label} later`} disabled={i === l.length - 1} onClick={() => move(pdf, i, i + 1)}>
+                            <ArrowRight />
+                          </IconBtn>
+                          <IconBtn label={`Insert a blank page after ${label}`} onClick={() => update(pdf, (list) => [...list.slice(0, i + 1), { key: nextKey++, source: 'blank', rotate: 0 }, ...list.slice(i + 1)])}>
+                            <FilePlus2 />
+                          </IconBtn>
+                          <IconBtn label={`Delete ${label}`} onClick={() => update(pdf, (list) => list.filter((x) => x.key !== it.key))}>
+                            <Trash2 />
+                          </IconBtn>
+                        </span>
+                      )}
+                    </div>
+                  </li>
+                )
+              })}
+            </ul>
+          </PageScroller>
         )
       }}
       settings={(pdf) => {

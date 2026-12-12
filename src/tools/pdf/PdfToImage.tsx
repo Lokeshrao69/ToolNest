@@ -12,6 +12,7 @@ import { FileDropzone } from '@/components/tool/FileDropzone'
 import { Results, type OutputFile } from '@/components/tool/Results'
 import { RunBar } from '@/components/tool/RunBar'
 import { PdfThumbnail } from '@/components/pdf/PdfThumbnail'
+import { PageScroller } from '@/components/pdf/PageScroller'
 import { PasswordForm } from '@/components/pdf/PasswordForm'
 import { Segmented, SelectField, Slider, TextField } from '@/components/ui/Field'
 import { Notice } from '@/components/ui/Notice'
@@ -121,17 +122,19 @@ export default function PdfToImage({ tool, preset }: ToolProps) {
           <Notice tone="danger" title="This PDF can’t be rendered">The file is readable but the rendering engine couldn’t draw its pages.</Notice>
         )}
         {pdf.status === 'ready' && pdf.doc && (
-          <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4 xl:grid-cols-5" aria-label="Pages (selected pages are highlighted)">
-            {Array.from({ length: count }, (_, i) => (
-              <li key={i} className={cn(!selectedSet.has(i) && 'opacity-40')}>
-                <PdfThumbnail doc={pdf.doc!} page={i + 1} width={120} className={cn(selectedSet.has(i) && 'ring-2 ring-accent/70')} />
-                <span className="mt-1 flex items-center justify-center gap-1 text-xs text-muted tabular-nums">
-                  {selectedSet.has(i) && <Check className="h-3 w-3 text-accent" aria-hidden />}
-                  {i + 1}
-                </span>
-              </li>
-            ))}
-          </ul>
+          <PageScroller label={`All ${pluralize(count, 'page')}`}>
+            <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4 xl:grid-cols-5" aria-label="Pages (selected pages are highlighted)">
+              {Array.from({ length: count }, (_, i) => (
+                <li key={i} className={cn(!selectedSet.has(i) && 'opacity-40')}>
+                  <PdfThumbnail doc={pdf.doc!} page={i + 1} width={120} className={cn(selectedSet.has(i) && 'ring-2 ring-accent/70')} />
+                  <span className="mt-1 flex items-center justify-center gap-1 text-xs text-muted tabular-nums">
+                    {selectedSet.has(i) && <Check className="h-3 w-3 text-accent" aria-hidden />}
+                    {i + 1}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </PageScroller>
         )}
       </div>
       <aside className="space-y-5 border-t border-border p-4 sm:p-6 lg:border-t-0" aria-label="Conversion settings">

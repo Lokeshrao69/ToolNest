@@ -12,6 +12,7 @@ import { FileDropzone } from '@/components/tool/FileDropzone'
 import { Results, type OutputFile } from '@/components/tool/Results'
 import { RunBar } from '@/components/tool/RunBar'
 import { PdfThumbnail } from '@/components/pdf/PdfThumbnail'
+import { PageScroller } from '@/components/pdf/PageScroller'
 import { PasswordForm } from '@/components/pdf/PasswordForm'
 import { PdfNotices } from '@/components/pdf/PdfNotices'
 import { Segmented, TextField } from '@/components/ui/Field'
@@ -143,33 +144,35 @@ export default function PdfSplit({ tool }: ToolProps) {
                 </Button>
               </div>
             )}
-            <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4 xl:grid-cols-5" aria-label="Pages">
-              {Array.from({ length: count }, (_, i) => {
-                const groupIndex = plan.groups.findIndex((g) => g.includes(i))
-                const isSel = selected.has(i)
-                const content = (
-                  <>
-                    <PdfThumbnail doc={pdf.doc!} page={i + 1} width={120} className={cn(mode === 'select' && isSel && 'ring-2 ring-accent')} />
-                    <span className="mt-1 flex items-center justify-center gap-1 text-xs text-muted tabular-nums">
-                      {mode === 'select' && isSel && <Check className="h-3 w-3 text-accent" aria-hidden />}
-                      {i + 1}
-                      {mode !== 'select' && groupIndex >= 0 && <span className="text-subtle">· file {groupIndex + 1}</span>}
-                    </span>
-                  </>
-                )
-                return (
-                  <li key={i}>
-                    {mode === 'select' ? (
-                      <button type="button" onClick={() => toggle(i)} aria-pressed={isSel} aria-label={`Page ${i + 1}`} className="block w-full rounded-md">
-                        {content}
-                      </button>
-                    ) : (
-                      <div className={cn(groupIndex < 0 && 'opacity-40')}>{content}</div>
-                    )}
-                  </li>
-                )
-              })}
-            </ul>
+            <PageScroller label={`All ${pluralize(count, 'page')}`}>
+              <ul className="grid grid-cols-3 gap-3 sm:grid-cols-4 xl:grid-cols-5" aria-label="Pages">
+                {Array.from({ length: count }, (_, i) => {
+                  const groupIndex = plan.groups.findIndex((g) => g.includes(i))
+                  const isSel = selected.has(i)
+                  const content = (
+                    <>
+                      <PdfThumbnail doc={pdf.doc!} page={i + 1} width={120} className={cn(mode === 'select' && isSel && 'ring-2 ring-accent')} />
+                      <span className="mt-1 flex items-center justify-center gap-1 text-xs text-muted tabular-nums">
+                        {mode === 'select' && isSel && <Check className="h-3 w-3 text-accent" aria-hidden />}
+                        {i + 1}
+                        {mode !== 'select' && groupIndex >= 0 && <span className="text-subtle">· file {groupIndex + 1}</span>}
+                      </span>
+                    </>
+                  )
+                  return (
+                    <li key={i}>
+                      {mode === 'select' ? (
+                        <button type="button" onClick={() => toggle(i)} aria-pressed={isSel} aria-label={`Page ${i + 1}`} className="block w-full rounded-md">
+                          {content}
+                        </button>
+                      ) : (
+                        <div className={cn(groupIndex < 0 && 'opacity-40')}>{content}</div>
+                      )}
+                    </li>
+                  )
+                })}
+              </ul>
+            </PageScroller>
           </>
         )}
       </div>
