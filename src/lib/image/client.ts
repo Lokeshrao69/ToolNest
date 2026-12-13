@@ -30,8 +30,14 @@ class WorkerSlot {
       else p.reject(new Error(e.data.error))
     }
     this.worker.onerror = (e) => {
-      for (const p of this.pending.values()) p.reject(new Error(e.message || 'The image worker crashed — the image may be too large for this device.'))
+      // A crash (usually out of memory) can leave the worker unusable. Retire it so later images
+      // get a fresh worker instead of waiting forever on this one.
+      const message = e.message || 'The image worker crashed — the image may be too large for this device.'
+      this.worker.terminate()
+      slots = slots.filter((s) => s !== this)
+      for (const p of this.pending.values()) p.reject(new Error(message))
       this.pending.clear()
+      this.busy = 0
     }
   }
   terminate() {

@@ -171,7 +171,8 @@ export default function ImageProcessor({ tool, preset }: ToolProps) {
           const mime = resolveFormat(settings.format, item.file, mode, supported)
           try {
             const r = await processImageJob({ file: item.file, mime, quality: settings.quality, resize, background: settings.background, targetBytes })
-            if (isStale()) return
+            // Also stop if the image was removed while it was processing (its preview URL would never be freed).
+            if (isStale() || !itemsRef.current.some((p) => p.id === item.id)) return
             // Don't hand back a bigger file in the same format: keep the original instead.
             const keep = mode === 'compress' && !resize && r.blob.size >= item.file.size && item.file.type === mime
             const blob = keep ? item.file : r.blob

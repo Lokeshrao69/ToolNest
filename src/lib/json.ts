@@ -117,7 +117,8 @@ export function findErrorPosition(text: string): { position: number; message: st
 /** Integers that JavaScript can't represent exactly (they'd silently change when re-serialised). */
 export function findUnsafeNumbers(text: string): string[] {
   const out = new Set<string>()
-  const re = /"(?:[^"\\]|\\.)*"|(-?\d{16,})(?![\d.eE])/g
+  // Whole integers only: not the digits after a decimal point or in an exponent (0.12345678901234567, 1e+12345678901234567).
+  const re = /"(?:[^"\\]|\\.)*"|(?<![\d.eE+-])(-?\d{16,})(?![\d.eE])/g
   let m: RegExpExecArray | null
   while ((m = re.exec(text))) {
     if (m[1] && !Number.isSafeInteger(Number(m[1]))) out.add(m[1])

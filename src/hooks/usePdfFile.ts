@@ -26,10 +26,16 @@ export function usePdfFiles() {
   const [files, setFiles] = useState<LoadedPdf[]>([])
   const ref = useRef(files)
   ref.current = files
+  // Latest load attempt per file. Submitting a password twice quickly starts two loads; only the
+  // newest may update the file, and an older one that finishes later just frees its document.
+  const attempts = useRef(new Map<number, number>())
 
   const update = (id: number, patch: Partial<LoadedPdf>) => setFiles((prev) => prev.map((f) => (f.id === id ? { ...f, ...patch } : f)))
 
   const load = useCallback(async (id: number, file: File, password?: string) => {
+    const attempt = (attempts.current.get(id) ?? 0) + 1
+    attempts.current.set(id, attempt)
+    const isCurrent = () => attempts.current.get(id) === attempt
     update(id, { status: 'loading', wrongPassword: false })
     try {
       const bytes = await readBytes(file)
@@ -40,12 +46,13 @@ export function usePdfFiles() {
       } catch {
         // Previews are optional: pdf-lib could read the file even if pdf.js can't render it.
       }
-      if (!ref.current.some((f) => f.id === id)) {
+      if (!isCurrent() || !ref.current.some((f) => f.id === id)) {
         if (doc) void releaseThumbnails(doc)
         return
       }
       update(id, { status: 'ready', info, doc, password })
     } catch (err) {
+      if (!isCurrent()) return
       if (err instanceof PasswordRequiredError) update(id, { status: 'password', wrongPassword: err.wrongPassword })
       else update(id, { status: 'error', error: err instanceof Error ? err.message : 'Could not read this PDF.' })
     }

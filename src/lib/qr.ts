@@ -35,7 +35,8 @@ export function phonePayload(phone: string): string {
 export function normalizeUrl(input: string): string {
   const v = input.trim()
   if (!v) return ''
-  if (/^[a-z][a-z0-9+.-]*:/i.test(v)) return v
+  // Keep anything with a scheme (https:, mailto:, tel: …), but "example.com:8080/page" is a host and port, not a scheme.
+  if (/^[a-z][a-z0-9+.-]*:(?!\d+(?:[/?#]|$))/i.test(v)) return v
   return `https://${v}`
 }
 

@@ -1,7 +1,7 @@
 import { cn } from '@/lib/cn'
 import { useMemo, useState } from 'react'
 import { CircleCheck, Download, FileText, RotateCcw } from 'lucide-react'
-import { downloadBlob } from '@/lib/download'
+import { downloadBlob, uniqueName } from '@/lib/download'
 import { formatBytes, formatPercent, savedRatio } from '@/lib/format'
 import { Button } from '@/components/ui/Button'
 import { Spinner } from '@/components/ui/Progress'
@@ -19,7 +19,7 @@ export interface OutputFile {
 
 /** Shows finished output files with sizes, downloads, ZIP-all and "continue with" chaining. */
 export function Results({
-  outputs,
+  outputs: given,
   toolId,
   zipName,
   onReset,
@@ -34,6 +34,12 @@ export function Results({
   summary?: string
 }) {
   const [zipping, setZipping] = useState(false)
+  // Two outputs can share a name (the same range typed twice in Split, or two inputs called
+  // "scan.pdf"). Inside a ZIP the second would silently replace the first, so number them.
+  const outputs = useMemo(() => {
+    const taken = new Set<string>()
+    return given.map((o) => ({ ...o, name: uniqueName(o.name, taken) }))
+  }, [given])
   const files = useMemo(() => outputs.map((o) => new File([o.blob], o.name, { type: o.blob.type })), [outputs])
 
   async function downloadAll() {

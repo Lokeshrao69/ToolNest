@@ -73,6 +73,9 @@ describe('json', () => {
   it('detects numbers that would lose precision', () => {
     expect(findUnsafeNumbers('{"id": 12345678901234567890, "s": "99999999999999999999"}')).toEqual(['12345678901234567890'])
     expect(findUnsafeNumbers('{"id": 9007199254740991}')).toEqual([])
+    // Long decimals and exponents are not integers and must not be flagged.
+    expect(findUnsafeNumbers('[0.12345678901234567, 1e+12345678901234567, -3.99999999999999999]')).toEqual([])
+    expect(findUnsafeNumbers('[-12345678901234567890]')).toEqual(['-12345678901234567890'])
   })
   it('computes line and column', () => {
     expect(lineCol('ab\ncd', 4)).toEqual({ line: 2, column: 2 })
@@ -90,6 +93,10 @@ describe('qr payloads', () => {
     expect(phonePayload('+1 (555) 010-0000')).toBe('tel:+15550100000')
     expect(normalizeUrl('example.com')).toBe('https://example.com')
     expect(normalizeUrl('mailto:x@y.z')).toBe('mailto:x@y.z')
+    expect(normalizeUrl('example.com:8080/page')).toBe('https://example.com:8080/page')
+    expect(normalizeUrl('localhost:3000')).toBe('https://localhost:3000')
+    expect(normalizeUrl('http://example.com:8080')).toBe('http://example.com:8080')
+    expect(normalizeUrl('tel:+123')).toBe('tel:+123')
   })
   it('computes WCAG contrast', () => {
     expect(contrastRatio('#000000', '#ffffff')).toBeCloseTo(21, 0)

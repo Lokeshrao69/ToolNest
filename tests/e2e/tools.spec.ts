@@ -134,6 +134,16 @@ test.describe('PDF tools', () => {
     for (const d of Object.values(entries)) expect(await pdfPageCount(Buffer.from(d))).toBe(3)
   })
 
+  test('keeps every file when two ranges give the same name', async ({ page }) => {
+    await page.goto('/pdf/split')
+    await fileInput(page).setInputFiles(file('doc.pdf', 'application/pdf', await pdfBuffer(4)))
+    await expect(page.getByText('4 pages')).toBeVisible()
+    await page.getByLabel('Page ranges').fill('1-2, 1-2')
+    await page.getByRole('button', { name: 'Split PDF' }).click()
+    const out = await download(page, () => page.getByRole('button', { name: 'Download all as ZIP' }).click())
+    expect(Object.keys(unzip(out.data)).sort()).toEqual(['doc-pages-1-2 (2).pdf', 'doc-pages-1-2.pdf'])
+  })
+
   test('shows a validation error for an impossible range', async ({ page }) => {
     await page.goto('/pdf/split')
     await fileInput(page).setInputFiles(file('doc.pdf', 'application/pdf', await pdfBuffer(2)))
